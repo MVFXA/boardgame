@@ -1,10 +1,10 @@
 /* 퍼즐: Lichess에서 평가가 좋은 것만 골라 계속 풀기 */
-import { makeBoard, destsOf, colorOf, moveSound, rich, esc, store, needsPromo, askPromo, copy, tell } from "./common.js?v=2701020446";
-import { THEME, PICK, explainThemes } from "./themes.js?v=2701020446";
-import { search, known } from "./engine.js?v=2701020446";
-import { judge, sideOf as side } from "./judge.js?v=2701020446";
-import { IC } from "./icons.js?v=2701020446";
-import { explainer } from "./explain.js?v=2701020446";
+import { makeBoard, destsOf, colorOf, moveSound, rich, esc, store, needsPromo, askPromo, copy, tell } from "./common.js?v=2701020456";
+import { THEME, PICK, explainThemes } from "./themes.js?v=2701020456";
+import { search, known } from "./engine.js?v=2701020456";
+import { judge, sideOf as side } from "./judge.js?v=2701020456";
+import { IC } from "./icons.js?v=2701020456";
+import { explainer } from "./explain.js?v=2701020456";
 const $ = s => document.querySelector(s);
 const LV = ["보통 (1300~1500)","어려움 (1500~1800)","고수 (1800 위)"];
 let B = null, P = null, g = null, idx = 0, ply = 0, state = "", flipped = false, token = 0, note = "", why = "", hint = 0, wrong = null, X = null, T = null, H = null, shown = null;
@@ -16,11 +16,11 @@ const rateOf = () => `<span class="rate">${P.rating ? `<span class="rn">난이�
 const cache = {};
 async function getJSON(u){ const r = await fetch(u); if(!r.ok) throw new Error(r.status); return r.json(); }
 /* 해설을 써 둔 퍼즐: 고른 난이도와 주제에 안 푼 것이 있으면 먼저 낸다 */
-const explained = async () => cache.x = cache.x || await getJSON("chess/data/explain.json?v=2701020446").catch(() => []);
+const explained = async () => cache.x = cache.x || await getJSON("chess/data/explain.json?v=2701020456").catch(() => []);
 const copyOf = p => ({...p, lm:p.pre && [p.pre.uci.slice(0,2), p.pre.uci.slice(2,4)]});
 async function fromPool(id){ const E = await explained(); if(id){ const p = E.find(x => x.id===id); if(p) return copyOf(p); }
   { const l = store.get("level", 0), t = store.get("th", ""), s = new Set(store.get("solved", {})[l] || []), A = E.filter(x => x.lv===l && !s.has(x.id) && (!t || x.themes.includes(t))), R = A.filter(x => x.rating), L = R.length ? R : A; if(L.length) return copyOf(L[Math.floor(Math.random()*L.length)]); }
-  const lv = store.get("level", 0), th = store.get("th", ""), k = "pool"+lv; if(!cache[k]) cache[k] = await getJSON(`chess/data/p${lv}.json?v=2701020446`);
+  const lv = store.get("level", 0), th = store.get("th", ""), k = "pool"+lv; if(!cache[k]) cache[k] = await getJSON(`chess/data/p${lv}.json?v=2701020456`);
   const seen = store.get("solved", {}), S = new Set(seen[lv] || []); let L = cache[k].filter(x => !th || x[4].split(" ").includes(th)), N = L.filter(x => !S.has(x[0]));
   if(!L.length) return null;
   if(!N.length){ seen[lv] = (seen[lv] || []).filter(id => !L.some(x => x[0]===id)); store.set("solved", seen); N = L; }
@@ -87,8 +87,8 @@ const lane = (name, html) => `<div class="ml"><span class="mll">${name}</span><d
 /* 자세한 해설 */
 function explain(at){ ++token; state = "explain"; T = H = null; const el = $("#pp"); el.classList.add("fix");
   el.innerHTML = `<div class="turn">해설${pill()}${rateOf()}${flip()}${ib("aAgain", "again", "다시 풀기")}${ib("xCopy", "copy", "질문할 내용 복사")}</div><div class="xt" id="xt"></div>${lane("", "")}<div class="foot">${steps("xPrev", "xCnt", "xFwd", "문단")}<button class="on" id="xNext">다음 퍼즐</button></div>`;
-  const box = el.querySelector(".ml"); let key = "";
-  const show = (s, sh, R) => { const k = R.main+R.L.map(x => x.san).join(); if(k!==key){ key = k; box.firstChild.textContent = R.main ? "정답 수순" : "다르게 둘 때"; box.lastChild.innerHTML = R.L.slice(1).map((m, i) => `<span data-i="${i+1}">${num(i)}${esc(m.san)}</span>`).join(" "); box.lastChild.querySelectorAll("span").forEach(e => { e.onclick = () => X.to(R.L[+e.dataset.i], R); }); }
+  const box = el.querySelector(".ml"); box.classList.add("lit"); let key = "";
+  const show = (s, sh, R) => { const [a, z] = R.at || [0, -1], k = R.main+"|"+a+"|"+z+R.L.map(x => x.san).join(); if(k!==key){ key = k; box.firstChild.textContent = R.main ? "정답 수순" : "다르게 둘 때"; box.lastChild.innerHTML = R.L.slice(1).map((m, i) => `${i+1===a && a<=z ? "<mark>" : ""}<span data-i="${i+1}">${num(i)}${esc(m.san)}</span>${i+1===z && a<=z ? "</mark>" : ""}`).join(" "); box.lastChild.querySelectorAll("span").forEach(e => { e.onclick = () => X.to(R.L[+e.dataset.i], R); }); }
     box.lastChild.querySelectorAll("span").forEach((e, i) => e.classList.toggle("cur", i+1===R.n)); view(s, sh); };
   X = explainer($("#xt"), P, show, (i, n) => { $("#xCnt").textContent = `${i+1} / ${n}`; $("#xPrev").disabled = !i && !P.pre; $("#xFwd").disabled = i===n-1; });
   $("#xPrev").onclick = back; $("#xFwd").onclick = () => X.next(); $("#xNext").onclick = () => load(); $("#xCopy").onclick = e => copy(e.currentTarget, ask()); $("#aAgain").onclick = () => { X.stop(); X = null; P.shown = false; start(++token); };
