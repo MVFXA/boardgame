@@ -1,5 +1,6 @@
 /* 같이 쓰는 것: 판, 소리, 저장, 설명 문장 */
-import { Chessground } from "../vendor/chessground.min.js?v=2701020318";
+import { IC } from "./icons.js?v=2701020339";
+import { Chessground } from "../vendor/chessground.min.js?v=2701020339";
 
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 export const rich = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
@@ -47,9 +48,10 @@ export function askPromo(el, color){ return new Promise(res => { const d = docum
   el.append(d); d.querySelector("button").focus({preventScroll:true}); }); }
 
 /* 복사 */
-export async function copy(btn, text){ const old = btn.textContent; try { await navigator.clipboard.writeText(text); btn.textContent = "복사했어요"; }
-  catch(e){ const t = document.createElement("textarea"); t.value = text; document.body.append(t); t.select(); const ok = document.execCommand("copy"); t.remove(); btn.textContent = ok ? "복사했어요" : "복사하지 못했어요"; }
-  setTimeout(() => { btn.textContent = old; }, 1500); }
+export async function copy(btn, text){ const old = btn.innerHTML, icon = btn.querySelector("svg"), say = ok => { if(icon){ btn.innerHTML = ok ? IC.check : IC.close; btn.title = ok ? "복사했어요" : "복사하지 못했어요"; } else btn.textContent = ok ? "복사했어요" : "복사하지 못했어요"; }, t0 = btn.title;
+  try { await navigator.clipboard.writeText(text); say(true); }
+  catch(e){ const t = document.createElement("textarea"); t.value = text; document.body.append(t); t.select(); const ok = document.execCommand("copy"); t.remove(); say(ok); }
+  setTimeout(() => { btn.innerHTML = old; btn.title = t0; }, 1500); }
 
 /* ---------- 수를 말로 풀기 ---------- */
 export const NAME = {p:"폰", n:"나이트", b:"비숍", r:"룩", q:"퀸", k:"킹"}, VAL = {p:1, n:3, b:3, r:5, q:9, k:99};

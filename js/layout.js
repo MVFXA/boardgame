@@ -1,5 +1,5 @@
 /* 판 크기 조절과 설정 칸 */
-import { store } from "./common.js?v=2701020318";
+import { store } from "./common.js?v=2701020339";
 const $ = s => document.querySelector(s), GAP = 28, PAD = 20, SIDE = 330, STEP = 80, MIN = 320, PULL = 18;
 const narrow = matchMedia("(max-width:860px)"), root = document.documentElement, top = $(".top");
 const f8 = n => Math.floor(n/8)*8;
@@ -8,7 +8,7 @@ const f8 = n => Math.floor(n/8)*8;
 const vw = () => root.clientWidth, head = () => top.offsetHeight;
 const most = () => Math.max(MIN, f8(Math.min(vw() - PAD*2 - GAP - SIDE, innerHeight - head() - PAD - 12)));   /* 판 전체가 화면에 들어오는 최대 */
 const fit = () => Math.max(MIN, Math.min(most(), f8(innerHeight - head() - PAD - 84)));                        /* 아래 버튼까지 보이는 크기 */
-const wide = s => Math.max(1180, s + GAP + 360 + PAD*2), leftOf = s => Math.max(0, (vw() - wide(s))/2) + PAD;
+const wide = s => Math.max(1180, s + GAP + 560 + PAD*2), leftOf = s => Math.max(0, (vw() - wide(s))/2) + PAD;
 const snaps = () => { const a = [], M = most(), F = fit(); for(let s = MIN; s<=M; s += STEP) if(Math.abs(s-F)>PULL*1.5 && M-s>PULL*1.5) a.push(s); if(M-F>PULL) a.push(M); return [...a, F].sort((x, y) => x-y); };
 let size = 0;
 function apply(s){ size = f8(Math.max(MIN, Math.min(most(), s))); root.style.setProperty("--bs", size+"px"); root.style.setProperty("--w", wide(size)+"px"); place(); return size; }
@@ -34,7 +34,7 @@ const set = $("#set"), btn = $("#setBtn");
 function place(){ if(set.hidden) return; const H = head(), bd = [...document.querySelectorAll(".bd")].find(b => b.offsetParent);
   if(narrow.matches){ const b = bd ? bd.getBoundingClientRect().bottom+12 : 0, t = innerHeight-b>=300 && b>H ? b : H+10; Object.assign(set.style, {left:"12px", width:vw()-24+"px", top:t+"px", height:innerHeight-t-12+"px"}); return; }
   const l = leftOf(size)+size+GAP, r = vw() - leftOf(size); Object.assign(set.style, {left:l+"px", width:r-l+"px", top:H+PAD+"px", height:Math.max(300, Math.min(size, innerHeight-H-PAD*2))+"px"}); }
-function toggle(on){ set.hidden = !on; btn.textContent = on ? "닫기" : "설정"; btn.classList.toggle("on", on); btn.setAttribute("aria-expanded", on); root.classList.toggle("setting", on); if(on){ place(); set.scrollTop = 0; } }
+function toggle(on){ set.hidden = !on; btn.title = on ? "설정 닫기" : "설정"; btn.setAttribute("aria-label", btn.title); btn.classList.toggle("on", on); btn.setAttribute("aria-expanded", on); root.classList.toggle("setting", on); if(on){ place(); set.scrollTop = 0; } }
 btn.onclick = () => toggle(set.hidden);
 document.addEventListener("keydown", e => { if(e.key==="Escape" && !set.hidden){ toggle(false); btn.focus(); } });
 document.addEventListener("pointerdown", e => { if(!set.hidden && e.target.closest(".cg-wrap")) toggle(false); }, true);
