@@ -1,7 +1,7 @@
 /* 퍼즐: Lichess에서 평가가 좋은 것만 골라 계속 풀기 */
-import { makeBoard, destsOf, colorOf, moveSound, rich, esc, store, needsPromo, askPromo, copy, tell, NAME, josa, threats, animMs } from "./common.js?v=2701020205";
-import { THEME, PICK, explainThemes } from "./themes.js?v=2701020205";
-import { search } from "./engine.js?v=2701020205";
+import { makeBoard, destsOf, colorOf, moveSound, rich, esc, store, needsPromo, askPromo, copy, tell, NAME, josa, threats, animMs } from "./common.js?v=2701020209";
+import { THEME, PICK, explainThemes } from "./themes.js?v=2701020209";
+import { search } from "./engine.js?v=2701020209";
 const $ = s => document.querySelector(s);
 const LV = ["보통 (1300~1500)","어려움 (1500~1800)","고수 (1800 위)"];
 let B = null, P = null, g = null, idx = 0, ply = 0, state = "", flipped = false, token = 0, note = "", why = "", hint = 0, wrong = null, stat = {};
@@ -12,12 +12,12 @@ const side = c => c==="w" ? "백" : "흑";
 /* ---------- 퍼즐 가져오기 ---------- */
 const cache = {};
 async function getJSON(u){ const r = await fetch(u); if(!r.ok) throw new Error(r.status); return r.json(); }
-async function fromPool(){ const lv = store.get("level", 0), th = store.get("th", ""), k = "pool"+lv; if(!cache[k]) cache[k] = await getJSON(`chess/data/p${lv}.json?v=2701020205`);
+async function fromPool(){ const lv = store.get("level", 0), th = store.get("th", ""), k = "pool"+lv; if(!cache[k]) cache[k] = await getJSON(`chess/data/p${lv}.json?v=2701020209`);
   const seen = store.get("solved", {}), S = new Set(seen[lv] || []); let L = cache[k].filter(x => !th || x[4].split(" ").includes(th)), N = L.filter(x => !S.has(x[0]));
   if(!L.length) return null;
   if(!N.length){ seen[lv] = (seen[lv] || []).filter(id => !L.some(x => x[0]===id)); store.set("solved", seen); N = L; }
   const x = N[Math.floor(Math.random()*N.length)], u = x[2].split(" "), c = new Chess(x[1]); c.move(uci(u[0]));
-  return {id:x[0], pre:{fen:x[1], uci:u[0]}, fen:c.fen(), lm:[u[0].slice(0,2), u[0].slice(2,4)], line:u.slice(1), rating:x[3], themes:x[4].split(" "), url:`https://lichess.org/training/${x[0]}`, from:"Lichess", lv}; }
+  return {id:x[0], pre:{fen:x[1], uci:u[0]}, fen:c.fen(), lm:[u[0].slice(0,2), u[0].slice(2,4)], line:u.slice(1), rating:x[3], themes:x[4].split(" "), lv}; }
 function markSeen(){ const s = store.get("solved", {}); s[P.lv] = [...new Set([...(s[P.lv] || []), P.id])]; store.set("solved", s); }
 
 /* ---------- 시작 ---------- */
@@ -39,7 +39,7 @@ function panel(msg){ const el = $("#pp"), nav = state==="done"; $("#pPrev").disa
   if(state==="load"){ el.innerHTML = `<div class="say">${msg}</div>`; $("#meta").innerHTML = ""; return; }
   if(state==="fail"){ el.innerHTML = '<div class="turn">퍼즐을 불러오지 못했어요</div><div class="say">인터넷 연결을 확인하고 다시 눌러 주세요.</div><div class="row acts"><button class="on" id="aRetry">다시 불러오기</button></div>'; $("#meta").innerHTML = ""; bind(); return; }
   if(state==="none"){ el.innerHTML = '<div class="turn">이 난이도에는 없는 주제예요</div><div class="say">난이도나 주제를 바꿔 보세요.</div>'; $("#meta").innerHTML = ""; return; }
-  const meta = [P.rating && state==="done" ? `난이도 ${P.rating}` : "", `<a href="${esc(P.url)}" target="_blank" rel="noopener">${P.from}에서 보기</a>`, `<a href="https://claude.ai/artifact/VdvHAANSmmJ4WE8XzaPGwm" target="_blank" rel="noopener">스크린샷 해설</a>`]; $("#meta").innerHTML = meta.filter(Boolean).map(x => `<span>${x}</span>`).join("");
+  $("#meta").textContent = P.rating && state==="done" ? `난이도 ${P.rating}` : ""; el.dataset.id = P.id;
   if(state!=="done"){ const mate = P.themes.find(t => /^mateIn/.test(t));
     el.innerHTML = `<div class="turn"><i class="${P.me==="b" ? "b" : ""}"></i>${side(P.me)} 차례예요</div><div class="say" aria-live="polite">${note || "가장 좋은 수를 찾아보세요."}</div>${why ? `<div class="why">${why}</div>` : ""}<div class="row acts">${wrong && !why ? '<button id="aWhy">왜 안 될까요?</button>' : ""}<button id="aHint"${hint>1 ? " disabled" : ""}>${hint ? "갈 곳도 보기" : "힌트"}</button><button id="aShow">정답 보기</button><button id="aNext">넘기기</button></div>`; }
   else { const T = explainThemes(P.themes), s = P.steps[ply-1];
