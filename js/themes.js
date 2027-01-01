@@ -45,3 +45,15 @@ export const PICK = [["메이트",["mateIn1","mateIn2","mateIn3","mateIn4","back
 const LOW = ["opening","middlegame","endgame"];
 /* 풀고 나서 보여 줄 주제: 구체적인 것부터 셋까지 */
 export const explainThemes = t => { const a = t.filter(x => THEME[x]), hi = a.filter(x => !LOW.includes(x) && !/Attack$/.test(x) || ["discoveredAttack","xRayAttack"].includes(x)); return (hi.length ? hi : a).slice(0, 3); };
+
+/* 해설 글에 실제로 나오는 용어: 마우스를 올리면(폰에서는 누르면) 뜻이 뜬다 */
+const WORD = [[/묶[가-힣]+/g, "비키면 뒤에 있는 더 중요한 기물이 잡혀서 움직이기 어려운 상태예요. 핀(pin)이라고 불러요."],
+ [/맞체크/g, "체크를 막거나 피하면서 거꾸로 상대 킹에게 체크하는 수예요."],
+ [/캐슬링/g, "킹을 룩 쪽으로 두 칸 옮기고, 룩을 킹 반대편 옆에 붙이는 수예요."]];
+export const gloss = h => WORD.reduce((h, [re], i) => h.replace(re, w => `<span class="gw" data-w="${i}">${w}</span>`), h);
+const tip = document.createElement("div"); tip.id = "gw"; tip.setAttribute("role", "tooltip"); document.body.append(tip); let on = null;
+const close = () => { on = null; tip.classList.remove("on"); };
+const pop = e => { on = e; tip.textContent = WORD[e.dataset.w][1]; const r = e.getClientRects()[0], w = tip.offsetWidth, h = tip.offsetHeight; tip.style.left = Math.max(8, Math.min(innerWidth-w-8, r.left+r.width/2-w/2))+"px"; tip.style.top = (r.top-h-8>8 ? r.top-h-8 : r.bottom+8)+"px"; tip.classList.add("on"); };
+document.addEventListener("pointermove", e => { if(e.pointerType!=="mouse") return; const g = e.target.closest?.(".gw"); if(g!==on) g ? pop(g) : close(); });
+document.addEventListener("click", e => { if(!matchMedia("(hover:none)").matches) return close(); const g = e.target.closest?.(".gw"); g && g!==on ? pop(g) : close(); });
+addEventListener("scroll", close, true);
