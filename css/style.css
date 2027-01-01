@@ -45,11 +45,9 @@ cg-board square.good{background-color:rgba(60,160,70,.55)}
 .cg-wrap coords.ranks:not(.black) coord:nth-child(odd),.cg-wrap coords.ranks.black coord:nth-child(even),.cg-wrap coords.files:not(.black) coord:nth-child(even),.cg-wrap coords.files.black coord:nth-child(odd){color:#a87650}
 .cg-wrap coords.ranks:not(.black) coord:nth-child(even),.cg-wrap coords.ranks.black coord:nth-child(odd),.cg-wrap coords.files:not(.black) coord:nth-child(odd),.cg-wrap coords.files.black coord:nth-child(even){color:#f0d9b5}
 /* 퍼즐 */
-.pick{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
-.pick .ext{margin-left:auto;font-size:15px}
-.pick small{display:block;font-size:12.5px;line-height:1.2;opacity:.8}.pick button{line-height:1.3;padding:7px 16px;min-height:52px;text-align:left}
 .filter{display:flex;gap:8px 18px;flex-wrap:wrap;align-items:center}
 .filter label{color:var(--muted);font-size:15px}.filter select{margin-left:6px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px;font-size:16px}
+.filter .ext{margin-left:auto;font-size:15px}
 .turn{display:flex;align-items:center;gap:12px;font-size:21px;font-weight:700;line-height:1.35}
 .turn i{width:22px;height:22px;border-radius:50%;border:1.5px solid #555;background:#fff;flex:none}.turn i.b{background:#222}
 .say{font-size:17.5px;line-height:1.7;margin-top:10px;min-height:60px}
@@ -87,5 +85,5 @@ cg-board square.good{background-color:rgba(60,160,70,.55)}
 .ring{animation:ring 1.4s ease-in-out infinite}@keyframes ring{50%{stroke-opacity:.35}}
 footer{max-width:1180px;margin:10px auto 0;padding:14px 20px 30px;color:var(--muted);font-size:13px}
 @media(max-width:1000px){#open .grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}}
-@media(max-width:860px){.filter{order:3}.filter label{flex:1 1 100%;display:flex;align-items:center}.filter select{flex:1}.play{grid-template-columns:minmax(0,1fr);gap:18px}.w{padding:14px 12px}.top>div{padding:0 12px;gap:10px}.tabs a{padding:12px 11px 9px;font-size:16px}.top h1{font-size:18px}.panel{padding:16px}.pick .ext{margin-left:0;width:100%}.pick button{padding:7px 11px}#open .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#open .explain,.say{font-size:17px}footer{padding:14px 12px 30px}}
+@media(max-width:860px){.filter{order:3}.filter label{flex:1 1 100%;display:flex;align-items:center}.filter select{flex:1}.play{grid-template-columns:minmax(0,1fr);gap:18px}.w{padding:14px 12px}.top>div{padding:0 12px;gap:10px}.tabs a{padding:12px 11px 9px;font-size:16px}.top h1{font-size:18px}.panel{padding:16px}#open .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#open .explain,.say{font-size:17px}footer{padding:14px 12px 30px}}
 @media(prefers-reduced-motion:reduce){.ring{animation:none}}
