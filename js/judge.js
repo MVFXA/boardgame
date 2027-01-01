@@ -1,5 +1,5 @@
 /* 직접 둔 수를 엔진 결과로 풀어 말하기 */
-import { NAME, VAL, josa, tell } from "./common.js?v=2701020628";
+import { NAME, VAL, josa, tell } from "./common.js?v=2701020642";
 const uci = u => ({from:u.slice(0,2), to:u.slice(2,4), promotion:u[4] || "q"});
 export const sideOf = c => c==="w" ? "백" : "흑";
 /* 둘 차례 쪽 점수를 이길 가능성(0~100)으로 */
