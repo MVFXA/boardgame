@@ -1,10 +1,10 @@
 /* 퍼즐: Lichess에서 평가가 좋은 것만 골라 계속 풀기 */
-import { makeBoard, destsOf, colorOf, moveSound, rich, esc, store, needsPromo, askPromo, copy, tell } from "./common.js?v=2701020612";
-import { THEME, PICK, explainThemes } from "./themes.js?v=2701020612";
-import { search, known } from "./engine.js?v=2701020612";
-import { judge, sideOf as side } from "./judge.js?v=2701020612";
-import { IC } from "./icons.js?v=2701020612";
-import { explainer } from "./explain.js?v=2701020612";
+import { makeBoard, destsOf, colorOf, moveSound, rich, esc, store, needsPromo, askPromo, copy, tell } from "./common.js?v=2701020621";
+import { THEME, PICK, explainThemes } from "./themes.js?v=2701020621";
+import { search, known } from "./engine.js?v=2701020621";
+import { judge, sideOf as side } from "./judge.js?v=2701020621";
+import { IC } from "./icons.js?v=2701020621";
+import { explainer } from "./explain.js?v=2701020621";
 const $ = s => document.querySelector(s);
 const LV = ["보통 (1300~1500)","어려움 (1500~1800)","고수 (1800 위)"];
 let B = null, P = null, g = null, idx = 0, ply = 0, state = "", flipped = false, token = 0, note = "", why = "", hint = 0, wrong = null, X = null, T = null, H = null, shown = null;
@@ -16,11 +16,11 @@ const rateOf = () => `<span class="rate">${P.rating ? `<span class="rn">난이�
 const cache = {};
 async function getJSON(u){ const r = await fetch(u); if(!r.ok) throw new Error(r.status); return r.json(); }
 /* 해설을 써 둔 퍼즐: 고른 난이도와 주제에 안 푼 것이 있으면 먼저 낸다 */
-const explained = async () => cache.x = cache.x || await getJSON("chess/data/explain.json?v=2701020612").catch(() => []);
+const explained = async () => cache.x = cache.x || await getJSON("chess/data/explain.json?v=2701020621").catch(() => []);
 const copyOf = p => ({...p, lm:p.pre && [p.pre.uci.slice(0,2), p.pre.uci.slice(2,4)]});
 async function fromPool(id){ const E = await explained(); if(id){ const p = E.find(x => x.id===id); if(p) return copyOf(p); }
   { const l = store.get("level", 0), t = store.get("th", ""), s = new Set(store.get("solved", {})[l] || []), A = E.filter(x => x.lv===l && !s.has(x.id) && (!t || x.themes.includes(t))), R = A.filter(x => x.rating), L = R.length ? R : A; if(L.length) return copyOf(L[Math.floor(Math.random()*L.length)]); }
-  const lv = store.get("level", 0), th = store.get("th", ""), k = "pool"+lv; if(!cache[k]) cache[k] = await getJSON(`chess/data/p${lv}.json?v=2701020612`);
+  const lv = store.get("level", 0), th = store.get("th", ""), k = "pool"+lv; if(!cache[k]) cache[k] = await getJSON(`chess/data/p${lv}.json?v=2701020621`);
   const seen = store.get("solved", {}), S = new Set(seen[lv] || []); let L = cache[k].filter(x => !th || x[4].split(" ").includes(th)), N = L.filter(x => !S.has(x[0]));
   if(!L.length) return null;
   if(!N.length){ seen[lv] = (seen[lv] || []).filter(id => !L.some(x => x[0]===id)); store.set("solved", seen); N = L; }
@@ -165,7 +165,10 @@ export function openPuzzle(h = ""){ const id = h.startsWith("p-") ? h.slice(2) :
   B = makeBoard($("#pbd"), {movable:{free:false, showDests:true, events:{after:moved}}});
   $("#pp").addEventListener("click", e => { if(!e.target.closest("#pFlip")) return; flipped = !flipped; B.cg.set({orientation:colorOf(flipped ? "b" : "w")}); gauge(); });
   /* 판 위에서 휠을 굴리면 한 수씩. 더 갈 데가 없으면 평소처럼 화면이 움직인다 */
-  { let sum = 0, last = 0; $("#pbd").addEventListener("wheel", e => { if(!free() || e.ctrlKey || !e.deltaY) return; const down = e.deltaY>0, b = $("#pp").querySelector(down ? "#xFwd,#pNext,#tFwd,#hFwd" : "#xPrev,#pPrev,#tPrev,#hPrev"); if(!b || b.disabled || !down && (X ? X.first() : state==="done" && !ply)) return; e.preventDefault();
-    const now = performance.now(); if(now-last>300 || sum*e.deltaY<0) sum = 0; sum += e.deltaMode ? e.deltaY*40 : e.deltaY; if(Math.abs(sum)<40 || now-last<90) return; sum = 0; last = now; down ? fwd() : back(); }, {passive:false}); }
+  { let sum = 0, last = 0; const turn = e => { if(!free() || e.ctrlKey || !e.deltaY) return; const down = e.deltaY>0, b = $("#pp").querySelector(down ? "#xFwd,#pNext,#tFwd,#hFwd" : "#xPrev,#pPrev,#tPrev,#hPrev"); if(!b || b.disabled || !down && (X ? X.first() : state==="done" && !ply)) return; e.preventDefault();
+    const now = performance.now(); if(now-last>300 || sum*e.deltaY<0) sum = 0; sum += e.deltaMode ? e.deltaY*40 : e.deltaY; if(Math.abs(sum)<40 || now-last<90) return; sum = 0; last = now; down ? fwd() : back(); };
+    $("#pbd").addEventListener("wheel", turn, {passive:false});
+    /* 해설 칸 위에서도 똑같이. 안에 굴릴 글이 남은 칸이면 글을 먼저 굴린다 */
+    $("#pp").addEventListener("wheel", e => { if(!/explain|done|try/.test(state)) return; for(let b = e.target; b && b.id!=="pp"; b = b.parentElement) if(b.scrollHeight>b.clientHeight+1 && /auto|scroll/.test(getComputedStyle(b).overflowY)) return; turn(e); }, {passive:false}); }
   document.addEventListener("keydown", e => { if($("#v-puzzle").hidden || /INPUT|SELECT/.test(e.target.tagName)) return; if(e.key==="ArrowRight") fwd(); if(e.key==="ArrowLeft") back(); });
   load(id); }
