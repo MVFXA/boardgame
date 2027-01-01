@@ -1,5 +1,5 @@
 /* 규칙: 판에서 직접 움직여 보기 */
-import { makeBoard, destsOf, colorOf, moveSound, errSound, rich, needsPromo, askPromo } from "./common.js";
+import { makeBoard, destsOf, colorOf, moveSound, rich, needsPromo, askPromo } from "./common.js";
 const $ = s => document.querySelector(s);
 /* fen: 시작, free: 계속 혼자 움직여 보기(그 칸 기물만), pre: 상대가 먼저 두는 수, goal: 둬 볼 수, done: 둔 다음 설명 */
 const R = [
@@ -27,7 +27,7 @@ function show(x){ cur = x; const id = ++busy; g = new Chess(x.fen); $("#rname").
 function paint(lm){ const c = g.turn(), can = c==="w" && !g.game_over() && !cur.over;
   B.cg.set({fen:g.fen(), turnColor:colorOf(c), lastMove:lm, check:g.in_check(), movable:{color: can ? "white" : undefined, dests: can ? destsOf(g, cur.free && cur.free!=="*" ? cur.sq || cur.free : null) : new Map()}}); }
 async function moved(from, to){ const u = from+to, x = cur; let pr = "q";
-  if(x.goal && !x.goal.includes(u)){ errSound(); setTimeout(() => { if(cur===x) paint(); }, 250); return; }
+  if(x.goal && !x.goal.includes(u)){ setTimeout(() => { if(cur===x) paint(); }, 250); return; }
   if(needsPromo(g, from, to)) pr = x.free ? "q" : await askPromo(B.el, "w");
   const m = g.move({from, to, promotion:pr}); if(!m) return paint(); moveSound(m.san);
   if(x.free){ x.sq = to; const p = g.fen().split(" "); p[1] = "w"; p[3] = "-"; if(!(m.piece==="p" && m.promotion)) g.load(p.join(" ")); paint([from, to]); }

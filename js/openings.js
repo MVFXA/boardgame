@@ -1,5 +1,5 @@
 /* 전략: 오프닝을 직접 두면서 익히기 */
-import { makeBoard, destsOf, colorOf, esc, copy, moveSound, errSound } from "./common.js";
+import { makeBoard, destsOf, colorOf, esc, copy, moveSound } from "./common.js";
 /* 수마다 설명: [문장, 판 표시]. 표시: a>b! 노림, a>b 지킴, a>b~ 앞으로 갈 길, a>b* 뒤 기물까지 봄, 칸=이름표 */
 const NOTES = {
 "e4":[["폰을 두 칸 밀어 가운데를 먼저 차지해요.","e4=가운데"],["이 폰이 비켜 주면서 뒤에 있던 비숍과 퀸이 나올 길도 한 번에 열려요.","f1>c4~,d1>g4~"]],
@@ -431,7 +431,7 @@ $("#again").onclick = () => pickLine(L, true);
 $("#nextLine").onclick = () => { const i = O.lines.indexOf(L); if(i < O.lines.length-1) pickLine(O.lines[i+1]); else location.hash = "strategy"; };
 function moved(from, to){ const s = L.steps[ply]; if(!mine()) return drawBoard();
   if(from===s.from && to===s.to) return advance();
-  errSound(); pick = null; hint = [s.from, s.to]; wrong = to; drawBoard(); panel(); }
+  pick = null; hint = [s.from, s.to]; wrong = to; drawBoard(); panel(); }
 /* 문장에 올리거나 누르면 그 수를 둔 순간의 판에 그 부분만 보여 준다 */
 { const ex = $("#explain"), of = e => { const s = e.target.closest(".sn.has"); return s ? s.dataset.k + ":" + s.dataset.i : null; };
   const show = id => { ex.querySelectorAll(".sn").forEach(x => x.classList.toggle("dim", id!=null && x.dataset.k+":"+x.dataset.i!==id));

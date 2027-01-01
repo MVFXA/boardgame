@@ -7,6 +7,5 @@
 | 체스 기물 (cburnett) | Colin M.L. Burnett | GPLv2+ |
 | 체스 규칙 | [chess.js 0.10.3](https://github.com/jhlywa/chess.js) | BSD-2-Clause |
 | 체스 엔진 | [stockfish.js 10.0.2](https://github.com/niklasf/stockfish.js) | GPL-3.0 |
-| 소리 (`sound`) | [lila](https://github.com/lichess-org/lila) sfx, Enigmahack | AGPLv3+ |
 
 나머지 코드와 글은 GPL-3.0-or-later로 공개합니다.

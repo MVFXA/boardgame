@@ -1,5 +1,5 @@
 /* 퍼즐: Lichess에서 평가가 좋은 것만 골라 계속 풀기 */
-import { makeBoard, destsOf, colorOf, moveSound, errSound, okSound, rich, esc, store, needsPromo, askPromo, copy, tell, NAME, josa, threats, animMs } from "./common.js";
+import { makeBoard, destsOf, colorOf, moveSound, rich, esc, store, needsPromo, askPromo, copy, tell, NAME, josa, threats, animMs } from "./common.js";
 import { THEME, PICK, explainThemes } from "./themes.js";
 import { search } from "./engine.js";
 const $ = s => document.querySelector(s);
@@ -60,9 +60,9 @@ async function moved(from, to){ const my = token, want = P.steps[idx]; if(state!
   if(same || mate){ if(!same){ P.steps = [...P.steps.slice(0, idx), {...m, before:g.fen(), fen:c.fen()}]; } g = c; idx++; if(idx>=P.steps.length) return finish(false);
     state = "reply"; note = `<span class="ok"><b class="ok">${esc(m.san)}</b> 맞아요.</span> 상대가 받는 중이에요.`; paint(); panel(); await wait(500); if(my!==token) return;
     const r = P.steps[idx]; g.move({from:r.from, to:r.to, promotion:r.promotion}); idx++; moveSound(r.san); if(idx>=P.steps.length) return finish(false); state = "play"; note = `<span class="ok">맞아요.</span> 상대는 <b>${esc(r.san)}</b>로 받았어요. 다음 수도 찾아보세요.`; paint(); panel(); return; }
-  state = "wrong"; wrong = {san:m.san, fen:c.fen(), mv:m, before:g.fen()}; B.cg.set({highlight:{custom:new Map([[to, "bad"]])}, movable:{color:undefined}}); errSound(); await wait(650); if(my!==token) return;
+  state = "wrong"; wrong = {san:m.san, fen:c.fen(), mv:m, before:g.fen()}; B.cg.set({highlight:{custom:new Map([[to, "bad"]])}, movable:{color:undefined}}); await wait(650); if(my!==token) return;
   B.cg.set({highlight:{custom:new Map()}}); state = "play"; note = `<span class="no"><b class="no">${esc(m.san)}</b>보다 좋은 수가 있어요.</span> 다시 찾아보세요.`; paint(); panel(); }
-function finish(shown){ P.shown = shown; state = "done"; ply = P.steps.length; hint = 0; wrong = null; why = note = ""; markSeen(); paint(); panel(); if(!shown) setTimeout(okSound, 120); }
+function finish(shown){ P.shown = shown; state = "done"; ply = P.steps.length; hint = 0; wrong = null; why = note = ""; markSeen(); paint(); panel(); }
 async function reveal(){ const my = ++token; B.el.querySelector(".promo")?.remove(); const from = idx; P.shown = true; state = "done"; ply = from; hint = 0; wrong = null; why = note = ""; markSeen(); paint(); panel();
   for(let n = from+1; n<=P.steps.length; n++){ await wait(n===from+1 ? 350 : 950); if(my!==token || state!=="done" || ply!==n-1) return; go(n); } }
 
