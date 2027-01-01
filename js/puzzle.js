@@ -1,8 +1,8 @@
 /* 퍼즐: Lichess에서 평가가 좋은 것만 골라 계속 풀기 */
-import { makeBoard, destsOf, colorOf, moveSound, rich, esc, store, needsPromo, askPromo, copy, tell, NAME, josa, threats, animMs } from "./common.js?v=2701020309";
-import { THEME, PICK, explainThemes } from "./themes.js?v=2701020309";
-import { search } from "./engine.js?v=2701020309";
-import { explainer } from "./explain.js?v=2701020309";
+import { makeBoard, destsOf, colorOf, moveSound, rich, esc, store, needsPromo, askPromo, copy, tell, NAME, josa, threats, animMs } from "./common.js?v=2701020318";
+import { THEME, PICK, explainThemes } from "./themes.js?v=2701020318";
+import { search } from "./engine.js?v=2701020318";
+import { explainer } from "./explain.js?v=2701020318";
 const $ = s => document.querySelector(s);
 const LV = ["보통 (1300~1500)","어려움 (1500~1800)","고수 (1800 위)"];
 let B = null, P = null, g = null, idx = 0, ply = 0, state = "", flipped = false, token = 0, note = "", why = "", hint = 0, wrong = null, X = null;
@@ -15,11 +15,11 @@ const side = c => c==="w" ? "백" : "흑";
 const cache = {};
 async function getJSON(u){ const r = await fetch(u); if(!r.ok) throw new Error(r.status); return r.json(); }
 /* 해설을 써 둔 퍼즐: 고른 난이도와 주제에 안 푼 것이 있으면 먼저 낸다 */
-const explained = async () => cache.x = cache.x || await getJSON("chess/data/explain.json?v=2701020309").catch(() => []);
+const explained = async () => cache.x = cache.x || await getJSON("chess/data/explain.json?v=2701020318").catch(() => []);
 const copyOf = p => ({...p, lm:p.pre && [p.pre.uci.slice(0,2), p.pre.uci.slice(2,4)]});
 async function fromPool(id){ const E = await explained(); if(id){ const p = E.find(x => x.id===id); if(p) return copyOf(p); }
   { const l = store.get("level", 0), t = store.get("th", ""), s = new Set(store.get("solved", {})[l] || []), A = E.filter(x => x.lv===l && !s.has(x.id) && (!t || x.themes.includes(t))), R = A.filter(x => x.rating), L = R.length ? R : A; if(L.length) return copyOf(L[Math.floor(Math.random()*L.length)]); }
-  const lv = store.get("level", 0), th = store.get("th", ""), k = "pool"+lv; if(!cache[k]) cache[k] = await getJSON(`chess/data/p${lv}.json?v=2701020309`);
+  const lv = store.get("level", 0), th = store.get("th", ""), k = "pool"+lv; if(!cache[k]) cache[k] = await getJSON(`chess/data/p${lv}.json?v=2701020318`);
   const seen = store.get("solved", {}), S = new Set(seen[lv] || []); let L = cache[k].filter(x => !th || x[4].split(" ").includes(th)), N = L.filter(x => !S.has(x[0]));
   if(!L.length) return null;
   if(!N.length){ seen[lv] = (seen[lv] || []).filter(id => !L.some(x => x[0]===id)); store.set("solved", seen); N = L; }
@@ -42,7 +42,7 @@ function paint(){ if(!P) return; const done = state==="done", fen = done ? (ply 
   const sh = []; if(state==="play" && hint && P.steps[idx]){ const n = P.steps[idx]; sh.push(hint>1 ? {orig:n.from, dest:n.to, brush:"green"} : {orig:n.from, brush:"green"}); }
   if(wrong?.reply) sh.push({orig:wrong.reply.slice(0,2), dest:wrong.reply.slice(2,4), brush:"red"}); B.cg.setAutoShapes(sh); }
 const num = i => { const a = P.fen.split(" "), n = (+a[5] || 1), b = a[1]==="b" ? 1 : 0, k = i+b; return k%2 ? (i===0 ? `${n+(k>>1)}...` : "") : `${n+(k>>1)}.`; };
-function panel(msg){ const el = $("#pp"), nav = state==="done"; $("#pPrev").disabled = !nav || !ply; $("#pNext").disabled = !nav || ply>=P.steps.length; $("#pCnt").textContent = nav ? `${ply} / ${P.steps.length}` : "";
+function panel(msg){ const el = $("#pp"), nav = state==="done"; navOn(state!=="explain"); $("#pPrev").disabled = !nav || !ply; $("#pNext").disabled = !nav || ply>=P.steps.length; $("#pCnt").textContent = nav ? `${ply} / ${P.steps.length}` : "";
   if(state==="explain") return; if(state==="load"){ el.innerHTML = `<div class="say">${msg}</div>`; return; }
   if(state==="fail"){ el.innerHTML = '<div class="turn">퍼즐을 불러오지 못했어요</div><div class="say">인터넷 연결을 확인하고 다시 눌러 주세요.</div><div class="row acts"><button class="on" id="aRetry">다시 불러오기</button></div>'; bind(); return; }
   if(state==="none"){ el.innerHTML = '<div class="turn">이 난이도에는 없는 주제예요</div><div class="say">난이도나 주제를 바꿔 보세요.</div>'; return; }
@@ -58,11 +58,12 @@ function bind(){ const on = (id, f) => { const b = $("#"+id); if(b) b.onclick = 
   on("aWhy", explainWrong);
   on("aCopy", b => copy(b, `[체스 퍼즐]\n시작 위치(FEN): ${P.fen}\n${side(P.me)} 차례\n정답: ${P.steps.map((m, i) => num(i)+m.san).join(" ")}${P.themes.length ? `\n주제: ${P.themes.filter(t => THEME[t]).map(t => THEME[t][0]).join(", ")}` : ""}${ply ? `\n지금 보는 수: ${num(ply-1) || ""}${P.steps[ply-1].san}` : ""}\n\n질문: `)); }
 /* 자세한 해설 */
-function explain(){ ++token; state = "explain"; const el = $("#pp");
-  el.innerHTML = `<div class="turn">해설${rateOf()}</div><div class="xt" id="xt"></div><div class="row acts"><button class="on" id="xNext">다음 퍼즐</button><button id="xAgain">다시 보기</button><button id="xBack">해설 닫기</button></div>`;
+const navOn = v => { for(const id of ["#pPrev", "#pCnt", "#pNext"]) $(id).style.visibility = v ? "" : "hidden"; };
+function explain(){ ++token; state = "explain"; navOn(false); const el = $("#pp");
+  el.innerHTML = `<div class="turn">해설${rateOf()}</div><div class="xt" id="xt"></div><div class="nav xnav"><button id="xPrev" aria-label="이전 문단">◀</button><span class="cnt" id="xCnt"></span><button id="xFwd" aria-label="다음 문단">▶</button></div><div class="row acts"><button class="on" id="xNext">다음 퍼즐</button><button id="xAgain">다시 보기</button><button id="xBack">해설 닫기</button></div>`;
   const show = (s, shapes) => { const c = new Chess(s.fen); B.cg.set({fen:s.fen, orientation:colorOf(flipped ? "b" : "w"), turnColor:colorOf(c.turn()), lastMove:s.last, check:c.in_check(), movable:{color:undefined, dests:new Map()}}); B.cg.setAutoShapes(shapes); };
-  X = explainer($("#xt"), P, show, (i, n) => { $("#pCnt").textContent = `${i+1} / ${n}`; $("#pPrev").disabled = !i; $("#pNext").disabled = i===n-1; });
-  $("#xNext").onclick = () => load(); $("#xAgain").onclick = () => X.again(); $("#xBack").onclick = () => { X.stop(); X = null; state = "done"; ply = P.steps.length; paint(); panel(); };
+  X = explainer($("#xt"), P, show, (i, n) => { $("#xCnt").textContent = `${i+1} / ${n}`; $("#xPrev").disabled = !i; $("#xFwd").disabled = i===n-1; });
+  $("#xPrev").onclick = () => X.prev(); $("#xFwd").onclick = () => X.next(); $("#xNext").onclick = () => load(); $("#xAgain").onclick = () => X.again(); $("#xBack").onclick = () => { X.stop(); X = null; state = "done"; ply = P.steps.length; paint(); panel(); };
   X.play(0); }
 function go(n){ n = Math.max(0, Math.min(P.steps.length, n)); if(state!=="done" || n===ply) return; const f = n===ply+1; ply = n; if(f) moveSound(P.steps[n-1].san); paint(); panel(); }
 

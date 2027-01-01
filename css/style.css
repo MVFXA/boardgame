@@ -64,6 +64,7 @@ cg-board square.good{background-color:rgba(60,160,70,.55)}
 .rate{margin-left:auto;font-size:14.5px;font-weight:400;color:var(--muted)}
 /* 자세한 해설 */
 .xt{max-height:calc(var(--bs,616px) - 200px);overflow-y:auto;overscroll-behavior:contain;margin:6px -8px 0;display:grid}
+.xnav{margin-top:10px}
 .xs{padding:8px;font-size:17.5px;line-height:1.8;color:#3d372f;grid-area:1/1;visibility:hidden}.xs.now{visibility:visible}
 .xs b{font-weight:700}.xs .hv{border-radius:5px;box-decoration-break:clone;-webkit-box-decoration-break:clone;transition:background .15s,color .15s;cursor:default;outline-offset:1px}
 .xs.now .hv{color:#5b462a}.xs .hv:hover{background:#f6ecd8;color:#4d3009;box-shadow:0 0 0 3px #f6ecd8}
