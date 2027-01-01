@@ -47,10 +47,12 @@ const LOW = ["opening","middlegame","endgame"];
 export const explainThemes = t => { const a = t.filter(x => THEME[x]), hi = a.filter(x => !LOW.includes(x) && !/Attack$/.test(x) || ["discoveredAttack","xRayAttack"].includes(x)); return (hi.length ? hi : a).slice(0, 3); };
 
 /* 해설 글에 실제로 나오는 용어: 마우스를 올리면(폰에서는 누르면) 뜻이 뜬다 */
-const WORD = [[/묶[가-힣]+/g, "비키면 뒤에 있는 더 중요한 기물이 잡혀서 움직이기 어려운 상태예요. 핀(pin)이라고 불러요."],
+const WORD = [[/핀/g, "앞에 있는 기물이 비키면 뒤의 더 중요한 기물이 잡혀서, 앞 기물이 묶여 있는 상태예요. 뒤에 킹이 있으면 아예 움직일 수 없어요."],
+ [/묶[가-힣]+/g, "비키면 뒤에 있는 더 중요한 기물이 잡혀서 움직이기 어려운 상태예요. 핀(pin)이라고 불러요."],
  [/맞체크/g, "체크를 막거나 피하면서 거꾸로 상대 킹에게 체크하는 수예요."],
  [/캐슬링/g, "킹을 룩 쪽으로 두 칸 옮기고, 룩을 킹 반대편 옆에 붙이는 수예요."]];
-export const gloss = h => WORD.reduce((h, [re], i) => h.replace(re, w => `<span class="gw" data-w="${i}">${w}</span>`), h);
+/* 글에 핀이라는 말이 있으면 뜻은 그 말에만 붙인다 */
+export const gloss = (h, pin) => WORD.reduce((h, [re], i) => i===1 && pin ? h : h.replace(re, w => `<span class="gw" data-w="${i}">${w}</span>`), h);
 const tip = document.createElement("div"); tip.id = "gw"; tip.setAttribute("role", "tooltip"); document.body.append(tip); let on = null;
 const close = () => { on = null; tip.classList.remove("on"); };
 const pop = e => { on = e; tip.textContent = WORD[e.dataset.w][1]; const r = e.getClientRects()[0], w = tip.offsetWidth, h = tip.offsetHeight; tip.style.left = Math.max(8, Math.min(innerWidth-w-8, r.left+r.width/2-w/2))+"px"; tip.style.top = (r.top-h-8>8 ? r.top-h-8 : r.bottom+8)+"px"; tip.classList.add("on"); };

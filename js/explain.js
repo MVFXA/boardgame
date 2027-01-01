@@ -2,8 +2,8 @@
    글 속 [구절](표시): @n 그 문단 수순에서 n수 뒤, =a1b2.c3d4 따로 보여 줄 수순, e4 그 칸, e1>h4 노림, e1-h4 지킴
    문단: t 글, m 판에서 둘 수순, d 다 두고 나서 남길 표시(없으면 글 속 표시에서 고른다), q 정답과 다른 길이면 그 길을 고르는 단추의 글
    s 가 있으면 문장 단위로 넘긴다: [몇 수 둔 판, 문장, 그때 판에 남길 표시] */
-import { rich, moveSound } from "./common.js?v=2701020626";
-import { gloss } from "./themes.js?v=2701020626";
+import { rich, moveSound } from "./common.js?v=2701020628";
+import { gloss } from "./themes.js?v=2701020628";
 const uci = u => ({from:u.slice(0,2), to:u.slice(2,4), promotion:u[4] || "q"});
 const walk = (fen, L, last, cap) => { const c = new Chess(fen), o = [{fen, last, cap}]; for(const u of L){ const m = c.move(uci(u)); if(!m) break; o.push({fen:c.fen(), last:[m.from, m.to], san:m.san, cap:m.captured}); } return o; };
 /* 글 속 {n}: 여기부터 n수째를 말한다, {x}: 판에 두지 않는 곁가지 */
@@ -18,7 +18,7 @@ export function explainer(el, P, show, change){
   const sol = s => !s.q, long = P.x.reduce((a, s) => sol(s) && s.m.length>a.length ? s.m : a, P.line), full = walk(P.fen, long, P.lm, P.cap), S = P.x.map(s => walk(P.fen, s.m, P.lm, P.cap)), marks = [];
   const road = i => sol(P.x[i]) ? {L:full, main:true, at:span[i]} : {L:S[i], main:false, at:span[i]};   /* at: 이 글이 설명하는 수의 처음과 끝 */
   const draw = (s, sh, R = road(cur), n = R.L.findIndex(x => x.fen===s.fen)) => { at = s; show(s, sh, {...R, n}); };
-  el.innerHTML = P.x.map((s, i) => `<div class="xs" data-i="${i}">${(s.s ? [s.s.map(([, t], j) => ["", j<s.s.length-1 ? t+" " : t])] : s.t.split("\n\n").map(parts)).map(A => `<p>${A.map(([g, t0]) => { const t = t0.trimEnd(), sp = t0.slice(t.length); return `<span class="sg" data-n="${g}">${t.split(/(\[[^\]]+\]\([^)]*\))/).map(t => { const m = t.match(/^\[([^\]]+)\]\(([^)]*)\)$/); if(!m) return gloss(rich(t)); marks.push({i, k:m[2].split(",")}); return `<span class="hv" tabindex="0" data-h="${marks.length-1}">${gloss(rich(m[1]))}</span>`; }).join("")}</span>${sp && `<span class="sp">${sp}</span>`}`; }).join("")}</p>`).join("")}</div>`).join("");
+  el.innerHTML = P.x.map((s, i) => `<div class="xs" data-i="${i}">${(s.s ? [s.s.map(([, t], j) => ["", j<s.s.length-1 ? t+" " : t])] : s.t.split("\n\n").map(parts)).map(A => `<p>${A.map(([g, t0]) => { const t = t0.trimEnd(), sp = t0.slice(t.length); return `<span class="sg" data-n="${g}">${t.split(/(\[[^\]]+\]\([^)]*\))/).map(t => { const m = t.match(/^\[([^\]]+)\]\(([^)]*)\)$/); if(!m) return gloss(rich(t), s.t.includes("핀")); marks.push({i, k:m[2].split(",")}); return `<span class="hv" tabindex="0" data-h="${marks.length-1}">${gloss(rich(m[1]), s.t.includes("핀"))}</span>`; }).join("")}</span>${sp && `<span class="sp">${sp}</span>`}`; }).join("")}</p>`).join("")}</div>`).join("");
   /* n수 뒤 장면에 저절로 보여 줄 표시: 그 장면을 말하는 첫 구절 것만 */
   const auto = S.map((L, i) => L.map((_, n) => { if(P.x[i].d && n===L.length-1) return P.x[i].d.split(",").map(shape);
     const m = marks.find(x => x.i===i && !x.k.some(k => k[0]==="=") && +(x.k.find(k => k[0]==="@") || "@"+(L.length-1)).slice(1)===n && x.k.some(k => !isMove(k))); return m ? m.k.filter(k => !isMove(k)).map(shape) : []; }));
