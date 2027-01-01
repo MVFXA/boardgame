@@ -91,6 +91,17 @@ cg-board square.good{background-color:rgba(60,160,70,.55)}
 #pp .turn button.on{min-height:36px;padding:0 13px;font-size:14.5px;font-weight:600}#pp .turn .rate{margin-right:10px}
 /* 작은 판 */
 #mb{position:fixed;left:0;top:0;z-index:40;width:264px;padding:8px;border-radius:11px;background:#fff;border:1px solid var(--line);box-shadow:0 6px 22px rgba(60,45,20,.2);pointer-events:none;visibility:hidden;opacity:0;transition:opacity .12s}#mb.on{visibility:visible;opacity:1}#mb .bd{border-radius:5px;overflow:hidden}#mb p{margin:7px 2px 1px;font-size:14px;line-height:1.5;color:var(--muted)}
+/* 게임 고르기 */
+.gm{position:relative}.top .gm button{display:flex;align-items:center;gap:3px;color:var(--text);padding:0 6px 0 10px;margin:0 -6px 0 -10px}.top .gm .ic{width:18px;height:18px;color:var(--muted)}#gmList{position:absolute;left:-10px;top:calc(100% + 2px);background:#fff;border:1px solid var(--line);border-radius:11px;padding:6px;box-shadow:0 6px 22px rgba(60,45,20,.16);min-width:130px}#gmList a{display:block;padding:9px 12px;border-radius:7px;color:var(--text);text-decoration:none;font-size:17px}#gmList a:hover{background:var(--hover)}#gmList a.on{font-weight:700;color:var(--accent-d)}
+:root:not([data-game=chess]) .only-chess{display:none}
+/* 바둑판 */
+.gb{display:block;width:100%;height:100%;border-radius:5px;box-shadow:0 6px 18px rgba(60,40,15,.16);user-select:none;-webkit-tap-highlight-color:transparent}.gb .ln{stroke:#6b4f2a;stroke-width:2.4;fill:none}.gb .ln.e{stroke-width:4.6}.gb .st{fill:#6b4f2a}.gb .co{font:600 23px system-ui,sans-serif;fill:#8a6a3c;text-anchor:middle}
+.gb .sh{fill:rgba(60,35,5,.28)}.gb .sw{stroke:#b9b0a0;stroke-width:1.5}.gb .gh{opacity:.45;pointer-events:none}.gb .nw{animation:gs .16s ease-out}@keyframes gs{from{transform:scale(1.12);opacity:.3}}
+.gb .lm{fill:none;stroke-width:6}.gb .lm.b{stroke:#f4efe4}.gb .lm.w{stroke:#3a3632}
+.gb .mk{pointer-events:none}.gb .ri{fill:none;stroke:#2f7d32;stroke-width:8}.gb .ey{fill:rgba(47,125,50,.78)}.gb .cx{fill:none;stroke:#b8392a;stroke-width:10;stroke-linecap:round}.gb .li{fill:#1f6fd6}.gb .tb{fill:#2b2825}.gb .tw{fill:#fffdf8;stroke:#8d8475;stroke-width:2}
+.bk{display:inline-flex!important;align-items:center;gap:4px;padding-left:8px!important}#gp{display:flex;flex-direction:column}#gp.fix{max-height:var(--bs,616px)}#gp .turn{min-height:36px;gap:4px;white-space:nowrap}#gp .turn i{margin-right:8px}#gp .turn .rate{margin-right:10px}#gp .turn button.on{min-height:36px;padding:0 13px;font-size:14.5px;font-weight:600}
+@media(max-width:860px){#gp.fix{max-height:none}#gp .turn{gap:2px;min-height:38px}}
+@media(prefers-reduced-motion:reduce){.gb .nw{animation:none}}
 /* 설정 칸 */
 .top #setBtn.on{background:var(--accent);color:#fff}
 #set{position:fixed;z-index:30;overflow-y:auto;overscroll-behavior:contain;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 22px 20px}

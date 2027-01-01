@@ -1,12 +1,23 @@
-import "./layout.js?v=2701020655";
-import { store } from "./common.js?v=2701020655";
-import { openRules } from "./rules.js?v=2701020655";
-import { openOpenings } from "./openings.js?v=2701020655";
-import { openPuzzle } from "./puzzle.js?v=2701020655";
+import "./layout.js?v=2701020728";
+import { store } from "./common.js?v=2701020728";
+import { openRules } from "./rules.js?v=2701020728";
+import { openOpenings } from "./openings.js?v=2701020728";
+import { openPuzzle } from "./puzzle.js?v=2701020728";
+import { openGoRules } from "./go/rules.js?v=2701020728";
+import { openGoPuzzle } from "./go/puzzle.js?v=2701020728";
 
-const V = {rules:openRules, strategy:openOpenings, puzzle:openPuzzle};
-function route(){ let h = location.hash.slice(1); const t = h.startsWith("o-") ? "strategy" : h.startsWith("p-") ? "puzzle" : V[h] ? h : store.get("tab", "puzzle");
-  store.set("tab", t); document.querySelector("#v-rules").hidden = t!=="rules"; document.querySelector("#open").hidden = t!=="strategy"; document.querySelector("#v-puzzle").hidden = t!=="puzzle";
-  document.querySelectorAll(".tabs a").forEach(a => { const on = a.hash==="#"+t; a.classList.toggle("on", on); on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
-  V[t](h); scrollTo(0, 0); dispatchEvent(new Event("viewchange")); }
+/* 게임마다 탭: [주소, 이름, 화면, 여는 함수] */
+const GAMES = {
+  chess:{n:"체스", def:"puzzle", tabs:[["rules","규칙","#v-rules",openRules],["strategy","전략","#open",openOpenings],["puzzle","퍼즐","#v-puzzle",openPuzzle]]},
+  go:{n:"바둑", def:"go-puzzle", tabs:[["go-rules","규칙","#v-grules",openGoRules],["go-puzzle","퍼즐","#v-gpuzzle",openGoPuzzle]]}};
+const $ = s => document.querySelector(s), list = $("#gmList"), btn = $("#gmBtn"); let now = "";
+const find = h => { const t = h.startsWith("o-") ? "strategy" : h.startsWith("p-") ? "puzzle" : h.startsWith("g-") ? "go-puzzle" : h; for(const g in GAMES){ const r = GAMES[g].tabs.find(x => x[0]===t); if(r) return [g, r]; } return null; };
+function route(){ const h = location.hash.slice(1), [g, r] = find(h) || find(store.get("tab", "puzzle")) || find("puzzle"); store.set("tab", r[0]); store.set("tab-"+g, r[0]);
+  if(now!==g){ now = g; $("#gmName").textContent = GAMES[g].n; document.documentElement.dataset.game = g; $("#tabs").innerHTML = GAMES[g].tabs.map(x => `<a href="#${x[0]}">${x[1]}</a>`).join(""); }
+  for(const k in GAMES) for(const x of GAMES[k].tabs) $(x[2]).hidden = x!==r;
+  list.querySelectorAll("a").forEach(a => { a.hash = store.get("tab-"+a.dataset.g, GAMES[a.dataset.g].def); a.classList.toggle("on", a.dataset.g===g); });
+  document.querySelectorAll(".tabs a").forEach(a => { const on = a.hash==="#"+r[0]; a.classList.toggle("on", on); on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
+  menu(false); r[3](h); scrollTo(0, 0); dispatchEvent(new Event("viewchange")); }
+function menu(on){ list.hidden = !on; btn.setAttribute("aria-expanded", on); }
+btn.onclick = e => { e.stopPropagation(); menu(list.hidden); }; document.addEventListener("click", e => { if(!e.target.closest(".gm")) menu(false); }); document.addEventListener("keydown", e => { if(e.key==="Escape") menu(false); });
 addEventListener("hashchange", route); route();

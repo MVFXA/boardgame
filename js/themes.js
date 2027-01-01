@@ -53,7 +53,14 @@ const WORD = [[/핀/g, "앞에 있는 기물이 비키면 뒤의 더 중요한 �
  [/맞체크/g, "체크를 막거나 피하면서 거꾸로 상대 킹에게 체크하는 수예요."],
  [/캐슬링/g, "킹을 룩 쪽으로 두 칸 옮기고, 룩을 킹 반대편 옆에 붙이는 수예요."]];
 /* 글에 핀이라는 말이 있으면 뜻은 그 말에만 붙인다 */
-export const gloss = (h, pin) => WORD.reduce((h, [re], i) => i===1 && pin ? h : h.replace(re, w => `<span class="gw" data-w="${i}">${w}</span>`), h);
+export const gloss = (h, pin) => WORD.reduce((h, [re], i) => i===1 && pin || i>=CH ? h : h.replace(re, w => `<span class="gw" data-w="${i}">${w}</span>`), h);
+/* 바둑 용어 */
+const CH = WORD.length; WORD.push([/맞보기/g, "값이 같은 자리가 두 곳 있어서, 상대가 한쪽에 두면 나는 다른 쪽에 두면 되는 상태예요."],
+ [/단수/g, "활로가 하나만 남아서 바로 다음에 잡힐 수 있는 상태예요."],
+ [/활로/g, "돌에서 줄을 따라 바로 옆에 있는 빈자리예요. 모두 막히면 잡혀요."],
+ [/옥집/g, "집처럼 보이지만 단수가 되면 스스로 메워야 해서 집이 되지 못하는 자리예요."],
+ [/패(?=가|를)/g, "서로 한 점씩 되따낼 수 있는 모양이에요. 바로는 되따낼 수 없고, 다른 곳에 한 번 둔 다음에 따낼 수 있어요."]);
+export const goGloss = h => WORD.reduce((h, [re], i) => i<CH ? h : h.replace(re, w => `<span class="gw" data-w="${i}">${w}</span>`), h);
 const tip = document.createElement("div"); tip.id = "gw"; tip.setAttribute("role", "tooltip"); document.body.append(tip); let on = null;
 const close = () => { on = null; tip.classList.remove("on"); };
 const pop = e => { on = e; tip.textContent = WORD[e.dataset.w][1]; const r = e.getClientRects()[0], w = tip.offsetWidth, h = tip.offsetHeight; tip.style.left = Math.max(8, Math.min(innerWidth-w-8, r.left+r.width/2-w/2))+"px"; tip.style.top = (r.top-h-8>8 ? r.top-h-8 : r.bottom+8)+"px"; tip.classList.add("on"); };
