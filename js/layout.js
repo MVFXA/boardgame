@@ -1,5 +1,5 @@
 /* 판 크기 조절과 설정 칸 */
-import { store } from "./common.js?v=2701020416";
+import { store } from "./common.js?v=2701020427";
 const $ = s => document.querySelector(s), GAP = 34, PAD = 20, SIDE = 330, STEP = 80, MIN = 320, PULL = 18;
 const narrow = matchMedia("(max-width:860px)"), root = document.documentElement, top = $(".top");
 const f8 = n => Math.floor(n/8)*8;
