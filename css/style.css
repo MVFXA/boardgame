@@ -81,8 +81,8 @@ cg-board square.good{background-color:rgba(60,160,70,.55)}
 /* 자세한 해설 */
 .xt{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:8px -8px 0;display:grid;align-content:start}
 .xs{padding:8px;font-size:19px;line-height:1.85;color:#3d372f;grid-area:1/1;visibility:hidden}.xs.now{visibility:visible}.xs p{margin:0}.xs p+p{margin-top:12px}
-.xs b{font-weight:700}.xs .hv{transition:color .15s;cursor:default}
-.xs .hv{color:#38733a}.xs .hv:hover,.xs .hv:focus-visible{color:#123f18;outline:none}
+.xs b{font-weight:inherit}.xs .hv{transition:color .15s;cursor:default}
+.xs .hv{color:#38733a}.xs .sg.on .hv{-webkit-text-stroke:.7px currentColor}.xs .hv:hover,.xs .hv:focus-visible{color:#123f18;outline:none}
 .gw{color:var(--hi)}.hv .gw{color:inherit}
 #gw{position:fixed;left:0;top:0;z-index:40;max-width:min(300px,calc(100vw - 16px));width:max-content;padding:10px 13px;border-radius:9px;background:#fff;border:1px solid var(--line);box-shadow:0 4px 14px rgba(60,45,20,.13);font-size:15px;line-height:1.65;color:var(--text);pointer-events:none;visibility:hidden;opacity:0;transition:opacity .12s}#gw.on{visibility:visible;opacity:1}
 /* 다른 길 고르기: 같은 자리에서 돌아가기 단추로 바뀐다 */
