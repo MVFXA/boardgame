@@ -1,8 +1,8 @@
 /* 자세한 해설: 글과 판이 같이 움직인다.
    글 속 [구절](표시): @n 그 문단 수순에서 n수 뒤, =a1b2.c3d4 따로 보여 줄 수순, e4 그 칸, e1>h4 노림, e1-h4 지킴
    문단: t 글, m 판에서 둘 수순, k 글 아래에 풀어 줄 용어, d 다 두고 나서 남길 표시(없으면 글 속 표시에서 고른다) */
-import { rich, moveSound } from "./common.js?v=2701020409";
-import { THEME } from "./themes.js?v=2701020409";
+import { rich, moveSound } from "./common.js?v=2701020413";
+import { THEME } from "./themes.js?v=2701020413";
 const uci = u => ({from:u.slice(0,2), to:u.slice(2,4), promotion:u[4] || "q"});
 const walk = (fen, L, last, cap) => { const c = new Chess(fen), o = [{fen, last, cap}]; for(const u of L){ const m = c.move(uci(u)); if(!m) break; o.push({fen:c.fen(), last:[m.from, m.to], san:m.san, cap:m.captured}); } return o; };
 const isMove = k => k[0]==="@" || k[0]==="=";
@@ -21,6 +21,8 @@ export function explainer(el, P, show, change){
   function open(i){ run++; cur = i; hover = null; el.querySelectorAll(".xs").forEach((d, k) => d.classList.toggle("now", k===i)); el.scrollTop = 0; change(i, S.length); }
   async function play(i){ open(i); const my = ++run; scene(0);
     for(let n = 1; n<S[i].length; n++){ await new Promise(r => setTimeout(r, n===1 ? 750 : 1150)); if(my!==run) return; scene(n); moveSound(S[i][n].san); } }
+  /* 문단을 넘기면 그 문단이 말하는 장면을 바로 보여 준다. 저절로 두지 않는다 */
+  const turn = i => { open(i); rest(); };
   const point = h => { if(h===hover) return; hover = h; if(h==null) return rest(); const {i, k} = marks[h]; run++;
     let s = S[i][S[i].length-1], R = road(i); const sh = []; for(const x of k){ if(x[0]==="@") s = S[i][+x.slice(1)]; else if(x[0]==="="){ const w = walk(P.fen, x.slice(1).split(".")); s = w[w.length-1]; R = {L:w, main:false}; } else sh.push(shape(x)); } draw(s, sh, R); };
   const of = e => { const s = e.target.closest(".hv"); return s ? +s.dataset.h : null; }; let wait = 0;
@@ -28,5 +30,5 @@ export function explainer(el, P, show, change){
   el.onpointerleave = e => { if(e.pointerType==="mouse"){ clearTimeout(wait); if(hover!=null) point(null); } };
   el.onfocusin = e => { if(of(e)!=null && e.target.matches(":focus-visible")) point(of(e)); };
   el.onclick = e => { const h = of(e); if(h!=null && matchMedia("(hover:none)").matches) point(h===hover ? null : h); };
-  return {play, rest:i => { open(i); rest(); }, next:() => cur<S.length-1 && play(cur+1), prev:() => cur && play(cur-1), again:() => play(cur), to:(s, R) => { run++; hover = null; const n = S[cur].findIndex(x => x.fen===s.fen); draw(s, n<0 ? [] : auto[cur][n], R); if(s.san) moveSound(s.san); }, stop:() => { run++; clearTimeout(wait); }, at:() => cur};
+  return {play, rest:turn, next:() => cur<S.length-1 && turn(cur+1), prev:() => cur && turn(cur-1), again:() => play(cur), to:(s, R) => { run++; hover = null; const n = S[cur].findIndex(x => x.fen===s.fen); draw(s, n<0 ? [] : auto[cur][n], R); if(s.san) moveSound(s.san); }, stop:() => { run++; clearTimeout(wait); }, at:() => cur};
 }
