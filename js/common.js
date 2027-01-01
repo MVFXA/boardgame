@@ -1,5 +1,5 @@
 /* 같이 쓰는 것: 판, 소리, 저장, 설명 문장 */
-import { Chessground } from "../vendor/chessground.min.js?v=2701020209";
+import { Chessground } from "../vendor/chessground.min.js?v=2701020233";
 
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 export const rich = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
@@ -33,7 +33,7 @@ export const animMs = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0
 export function makeBoard(el, cfg = {}){
   const w = document.createElement("div"); el.append(w);
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.setAttribute("viewBox", "0 0 800 800"); svg.classList.add("ov"); el.append(svg);
-  const cg = Chessground(w, { coordinates:true, animation:{enabled:animMs>0, duration:animMs}, highlight:{lastMove:true, check:true}, movable:{free:false, showDests:true}, premovable:{enabled:false}, predroppable:{enabled:false}, drawable:{enabled:true}, draggable:{showGhost:true, distance:3}, ...cfg });
+  const cg = Chessground(w, { coordinates:true, animation:{enabled:animMs>0, duration:animMs}, highlight:{lastMove:true, check:true}, movable:{free:false, showDests:true}, premovable:{enabled:false}, predroppable:{enabled:false}, drawable:{enabled:true, brushes:{att:{key:"att", color:"#e07b00", opacity:1, lineWidth:10}, def:{key:"def", color:"#1f6fd6", opacity:1, lineWidth:10}}}, draggable:{showGhost:true, distance:3}, ...cfg });
   let rz = 0; new ResizeObserver(() => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => cg.redrawAll()); }).observe(el);
   return {cg, svg, el};
 }

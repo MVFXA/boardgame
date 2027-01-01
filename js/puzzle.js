@@ -1,10 +1,11 @@
 /* 퍼즐: Lichess에서 평가가 좋은 것만 골라 계속 풀기 */
-import { makeBoard, destsOf, colorOf, moveSound, rich, esc, store, needsPromo, askPromo, copy, tell, NAME, josa, threats, animMs } from "./common.js?v=2701020209";
-import { THEME, PICK, explainThemes } from "./themes.js?v=2701020209";
-import { search } from "./engine.js?v=2701020209";
+import { makeBoard, destsOf, colorOf, moveSound, rich, esc, store, needsPromo, askPromo, copy, tell, NAME, josa, threats, animMs } from "./common.js?v=2701020233";
+import { THEME, PICK, explainThemes } from "./themes.js?v=2701020233";
+import { search } from "./engine.js?v=2701020233";
+import { explainer } from "./explain.js?v=2701020233";
 const $ = s => document.querySelector(s);
 const LV = ["보통 (1300~1500)","어려움 (1500~1800)","고수 (1800 위)"];
-let B = null, P = null, g = null, idx = 0, ply = 0, state = "", flipped = false, token = 0, note = "", why = "", hint = 0, wrong = null, stat = {};
+let B = null, P = null, g = null, idx = 0, ply = 0, state = "", flipped = false, token = 0, note = "", why = "", hint = 0, wrong = null, X = null;
 const uci = u => ({from:u.slice(0,2), to:u.slice(2,4), promotion:u[4] || "q"});
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const side = c => c==="w" ? "백" : "흑";
@@ -12,17 +13,22 @@ const side = c => c==="w" ? "백" : "흑";
 /* ---------- 퍼즐 가져오기 ---------- */
 const cache = {};
 async function getJSON(u){ const r = await fetch(u); if(!r.ok) throw new Error(r.status); return r.json(); }
-async function fromPool(){ const lv = store.get("level", 0), th = store.get("th", ""), k = "pool"+lv; if(!cache[k]) cache[k] = await getJSON(`chess/data/p${lv}.json?v=2701020209`);
+/* 해설을 써 둔 퍼즐: 안 푼 것이 있으면 먼저 낸다 */
+const explained = async () => cache.x = cache.x || await getJSON("chess/data/explain.json?v=2701020233").catch(() => []);
+const copyOf = p => ({...p, lm:p.pre && [p.pre.uci.slice(0,2), p.pre.uci.slice(2,4)]});
+async function fromPool(id){ const E = await explained(); if(id){ const p = E.find(x => x.id===id); if(p) return copyOf(p); }
+  { const t = store.get("th", ""), s = store.get("solved", {}), p = E.find(x => !(s[x.lv] || []).includes(x.id) && (!t || x.themes.includes(t))); if(p) return copyOf(p); }
+  const lv = store.get("level", 0), th = store.get("th", ""), k = "pool"+lv; if(!cache[k]) cache[k] = await getJSON(`chess/data/p${lv}.json?v=2701020233`);
   const seen = store.get("solved", {}), S = new Set(seen[lv] || []); let L = cache[k].filter(x => !th || x[4].split(" ").includes(th)), N = L.filter(x => !S.has(x[0]));
   if(!L.length) return null;
   if(!N.length){ seen[lv] = (seen[lv] || []).filter(id => !L.some(x => x[0]===id)); store.set("solved", seen); N = L; }
   const x = N[Math.floor(Math.random()*N.length)], u = x[2].split(" "), c = new Chess(x[1]); c.move(uci(u[0]));
-  return {id:x[0], pre:{fen:x[1], uci:u[0]}, fen:c.fen(), lm:[u[0].slice(0,2), u[0].slice(2,4)], line:u.slice(1), rating:x[3], themes:x[4].split(" "), lv}; }
+  return {id:x[0], pre:{fen:x[1], uci:u[0]}, fen:c.fen(), lm:[u[0].slice(0,2), u[0].slice(2,4)], line:u.slice(1), rating:x[3], themes:x[4].split(" "), lv, x:E.find(e => e.id===x[0])?.x}; }
 function markSeen(){ const s = store.get("solved", {}); s[P.lv] = [...new Set([...(s[P.lv] || []), P.id])]; store.set("solved", s); }
 
 /* ---------- 시작 ---------- */
-async function load(){ const my = ++token; state = "load"; P = null; panel("퍼즐을 불러오는 중…"); B.el.querySelector(".promo")?.remove();
-  let p; try { p = await fromPool(); } catch(e){ if(my!==token) return; state = "fail"; panel(); return; }
+async function load(id){ const my = ++token; X?.stop(); X = null; state = "load"; P = null; panel("퍼즐을 불러오는 중…"); B.el.querySelector(".promo")?.remove();
+  let p; try { p = await fromPool(id); } catch(e){ if(my!==token) return; state = "fail"; panel(); return; }
   if(my!==token) return; if(!p){ state = "none"; panel(); return; } P = p; P.steps = []; { const c = new Chess(P.fen); P.ok = true; for(const u of P.line){ const before = c.fen(), m = c.move(uci(u)); if(!m) break; P.steps.push({...m, before, fen:c.fen()}); } }
   P.me = P.fen.split(" ")[1]; flipped = P.me==="b"; start(my); }
 async function start(my){ g = new Chess(P.fen); idx = 0; ply = 0; note = why = ""; hint = 0; wrong = null; state = "play";
@@ -36,20 +42,28 @@ function paint(){ if(!P) return; const done = state==="done", fen = done ? (ply 
   if(wrong?.reply) sh.push({orig:wrong.reply.slice(0,2), dest:wrong.reply.slice(2,4), brush:"red"}); B.cg.setAutoShapes(sh); }
 const num = i => { const a = P.fen.split(" "), n = (+a[5] || 1), b = a[1]==="b" ? 1 : 0, k = i+b; return k%2 ? (i===0 ? `${n+(k>>1)}...` : "") : `${n+(k>>1)}.`; };
 function panel(msg){ const el = $("#pp"), nav = state==="done"; $("#pPrev").disabled = !nav || !ply; $("#pNext").disabled = !nav || ply>=P.steps.length; $("#pCnt").textContent = nav ? `${ply} / ${P.steps.length}` : "";
-  if(state==="load"){ el.innerHTML = `<div class="say">${msg}</div>`; $("#meta").innerHTML = ""; return; }
-  if(state==="fail"){ el.innerHTML = '<div class="turn">퍼즐을 불러오지 못했어요</div><div class="say">인터넷 연결을 확인하고 다시 눌러 주세요.</div><div class="row acts"><button class="on" id="aRetry">다시 불러오기</button></div>'; $("#meta").innerHTML = ""; bind(); return; }
-  if(state==="none"){ el.innerHTML = '<div class="turn">이 난이도에는 없는 주제예요</div><div class="say">난이도나 주제를 바꿔 보세요.</div>'; $("#meta").innerHTML = ""; return; }
-  $("#meta").textContent = P.rating && state==="done" ? `난이도 ${P.rating}` : ""; el.dataset.id = P.id;
+  if(state==="explain") return; if(state==="load"){ el.innerHTML = `<div class="say">${msg}</div>`; return; }
+  if(state==="fail"){ el.innerHTML = '<div class="turn">퍼즐을 불러오지 못했어요</div><div class="say">인터넷 연결을 확인하고 다시 눌러 주세요.</div><div class="row acts"><button class="on" id="aRetry">다시 불러오기</button></div>'; bind(); return; }
+  if(state==="none"){ el.innerHTML = '<div class="turn">이 난이도에는 없는 주제예요</div><div class="say">난이도나 주제를 바꿔 보세요.</div>'; return; }
+  el.dataset.id = P.id; const rate = P.rating ? `<span class="rate">난이도 ${P.rating}</span>` : "";
   if(state!=="done"){ const mate = P.themes.find(t => /^mateIn/.test(t));
     el.innerHTML = `<div class="turn"><i class="${P.me==="b" ? "b" : ""}"></i>${side(P.me)} 차례예요</div><div class="say" aria-live="polite">${note || "가장 좋은 수를 찾아보세요."}</div>${why ? `<div class="why">${why}</div>` : ""}<div class="row acts">${wrong && !why ? '<button id="aWhy">왜 안 될까요?</button>' : ""}<button id="aHint"${hint>1 ? " disabled" : ""}>${hint ? "갈 곳도 보기" : "힌트"}</button><button id="aShow">정답 보기</button><button id="aNext">넘기기</button></div>`; }
   else { const T = explainThemes(P.themes), s = P.steps[ply-1];
-    el.innerHTML = `<div class="turn ${P.shown ? "" : "ok"}">${P.shown ? "정답은 이렇게 이어져요" : "맞았어요!"}</div><div class="say">${s ? `<b>${side(s.color)} ${esc(s.san)}</b> ${rich(tell(s.before, {from:s.from, to:s.to, promotion:s.promotion}, P.steps[ply-2]))}` : `${side(P.me)}이 둘 차례예요. ▶를 누르면 한 수씩 볼 수 있어요.`}</div><div class="mvs">${P.steps.map((m, i) => `<span data-p="${i+1}" class="${ply===i+1 ? "cur" : ""}">${num(i)}${esc(m.san)}</span>`).join(" ")}</div>${T.length ? `<div class="themes">${T.map(t => `<p><b>${THEME[t][0]}</b> ${THEME[t][1]}</p>`).join("")}</div>` : ""}<div class="row acts"><button class="on" id="aNext">다음 퍼즐</button><button id="aAgain">다시 풀기</button><button id="aCopy">질문할 내용 복사</button></div>`;
+    el.innerHTML = `<div class="turn ${P.shown ? "" : "ok"}">${P.shown ? "정답은 이렇게 이어져요" : "맞았어요!"}${rate}</div><div class="say">${s ? `<b>${side(s.color)} ${esc(s.san)}</b> ${rich(tell(s.before, {from:s.from, to:s.to, promotion:s.promotion}, P.steps[ply-2]))}` : `${side(P.me)}이 둘 차례예요. ▶를 누르면 한 수씩 볼 수 있어요.`}</div><div class="mvs">${P.steps.map((m, i) => `<span data-p="${i+1}" class="${ply===i+1 ? "cur" : ""}">${num(i)}${esc(m.san)}</span>`).join(" ")}</div>${T.length ? `<div class="themes">${T.map(t => `<p><b>${THEME[t][0]}</b> ${THEME[t][1]}</p>`).join("")}</div>` : ""}<div class="row acts">${P.x ? '<button class="on" id="aX">자세한 해설</button><button id="aNext">다음 퍼즐</button>' : '<button class="on" id="aNext">다음 퍼즐</button>'}<button id="aAgain">다시 풀기</button><button id="aCopy">질문할 내용 복사</button></div>`;
     el.querySelectorAll(".mvs span").forEach(e => { e.onclick = () => go(+e.dataset.p); }); }
   bind(); }
 function bind(){ const on = (id, f) => { const b = $("#"+id); if(b) b.onclick = () => f(b); };
-  on("aRetry", () => load()); on("aHint", () => { hint++; paint(); panel(); }); on("aShow", reveal); on("aNext", () => load()); on("aAgain", () => { P.shown = false; start(++token); });
+  on("aRetry", () => load()); on("aHint", () => { hint++; paint(); panel(); }); on("aShow", reveal); on("aNext", () => load()); on("aX", explain); on("aAgain", () => { P.shown = false; start(++token); });
   on("aWhy", explainWrong);
   on("aCopy", b => copy(b, `[체스 퍼즐]\n시작 위치(FEN): ${P.fen}\n${side(P.me)} 차례\n정답: ${P.steps.map((m, i) => num(i)+m.san).join(" ")}${P.themes.length ? `\n주제: ${P.themes.filter(t => THEME[t]).map(t => THEME[t][0]).join(", ")}` : ""}${ply ? `\n지금 보는 수: ${num(ply-1) || ""}${P.steps[ply-1].san}` : ""}\n\n질문: `)); }
+/* 자세한 해설 */
+function explain(){ ++token; state = "explain"; const el = $("#pp"); let N = 0;
+  el.innerHTML = `<div class="turn">해설${P.rating ? `<span class="rate">난이도 ${P.rating}</span>` : ""}</div><div class="xbar">${P.x.map((_, i) => `<button data-i="${i}" aria-label="${i+1}번째 장면"><i></i></button>`).join("")}</div><div class="xt" id="xt"></div><div class="row acts"><button class="on" id="xNext">다음</button><button id="xAgain">다시 보기</button><button id="xBack">해설 닫기</button></div>`;
+  const show = (s, shapes) => { const c = new Chess(s.fen); B.cg.set({fen:s.fen, orientation:colorOf(flipped ? "b" : "w"), turnColor:colorOf(c.turn()), lastMove:s.last, check:c.in_check(), movable:{color:undefined, dests:new Map()}}); B.cg.setAutoShapes(shapes); };
+  X = explainer($("#xt"), P, show, (i, n) => { N = i; el.querySelectorAll(".xbar button").forEach((b, k) => { b.classList.toggle("done", k<=i); b.toggleAttribute("aria-current", k===i); }); $("#xNext").textContent = i===n-1 ? "다음 퍼즐" : "다음"; $("#pCnt").textContent = `${i+1} / ${n}`; $("#pPrev").disabled = !i; $("#pNext").disabled = i===n-1; });
+  el.querySelectorAll(".xbar button").forEach(b => { b.onclick = () => X.play(+b.dataset.i); });
+  $("#xNext").onclick = () => X.last() ? load() : X.next(); $("#xAgain").onclick = () => X.again(); $("#xBack").onclick = () => { X.stop(); X = null; state = "done"; ply = P.steps.length; paint(); panel(); };
+  X.play(0); }
 function go(n){ n = Math.max(0, Math.min(P.steps.length, n)); if(state!=="done" || n===ply) return; const f = n===ply+1; ply = n; if(f) moveSound(P.steps[n-1].san); paint(); panel(); }
 
 /* ---------- 두기 ---------- */
@@ -83,8 +97,8 @@ $("#lv").innerHTML = LV.map((n, i) => `<option value="${i}">${n}</option>`).join
 $("#th").innerHTML = '<option value="">전부 섞어서</option>' + PICK.map(([h, L]) => `<optgroup label="${h}">${L.map(t => `<option value="${t}">${THEME[t][0]}</option>`).join("")}</optgroup>`).join(""); $("#th").value = store.get("th", "");
 $("#lv").onchange = e => { store.set("level", +e.target.value); if(B) load(); }; $("#th").onchange = e => { store.set("th", e.target.value); if(B) load(); };
 
-export function openPuzzle(){ if(B){ B.cg.redrawAll(); return; }
+export function openPuzzle(h = ""){ const id = h.startsWith("p-") ? h.slice(2) : null; if(B){ B.cg.redrawAll(); if(id) load(id); return; }
   B = makeBoard($("#pbd"), {movable:{free:false, showDests:true, events:{after:moved}}});
-  $("#pPrev").onclick = () => go(ply-1); $("#pNext").onclick = () => go(ply+1); $("#pFlip").onclick = () => { flipped = !flipped; B.cg.set({orientation:colorOf(flipped ? "b" : "w")}); };
-  document.addEventListener("keydown", e => { if($("#v-puzzle").hidden || /INPUT|SELECT/.test(e.target.tagName)) return; if(e.key==="ArrowRight"){ if(state==="done" && ply>=P.steps.length) return; go(ply+1); } if(e.key==="ArrowLeft") go(ply-1); });
-  load(); }
+  const back = () => X ? X.prev() : go(ply-1), fwd = () => X ? X.next() : go(ply+1); $("#pPrev").onclick = back; $("#pNext").onclick = fwd; $("#pFlip").onclick = () => { flipped = !flipped; B.cg.set({orientation:colorOf(flipped ? "b" : "w")}); };
+  document.addEventListener("keydown", e => { if($("#v-puzzle").hidden || /INPUT|SELECT/.test(e.target.tagName)) return; if(e.key==="ArrowRight") fwd(); if(e.key==="ArrowLeft") back(); });
+  load(id); }
