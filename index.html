@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>보드게임</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4'%3E%3Cpath fill='%23f0d9b5' d='M0 0h4v4H0z'/%3E%3Cpath fill='%23b58863' d='M2 0h2v2H2zM0 2h2v2H0z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="vendor/chessground.base.css">
+<link rel="stylesheet" href="vendor/chessground.cburnett.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top"><div>
+  <h1>체스</h1>
+  <nav class="tabs"><a href="#rules">규칙</a><a href="#strategy">전략</a><a href="#puzzle">퍼즐</a></nav>
+  <button id="snd"></button>
+</div></header>
+
+<section id="v-rules" class="w" hidden>
+  <div class="play">
+    <div><div class="bd" id="rbd"></div></div>
+    <div class="side"><div class="rl" id="rlist"></div><div class="panel"><h2 id="rname"></h2><div class="say" id="rsay" style="margin-top:0"></div><div class="row acts"><button id="ragain">처음으로</button></div></div></div>
+  </div>
+</section>
+
+<section id="open" class="w" hidden>
+  <div id="home2"><div class="grid" id="grid"></div></div>
+  <div id="study" class="play" hidden>
+    <div>
+      <div class="bd" id="board"></div>
+      <div class="nav"><button id="prev" aria-label="이전 수">◀</button><span class="cnt" id="cnt"></span><button id="next" aria-label="다음 수" title="대신 두기">▶</button><span class="sp"></span><button id="flip" aria-label="판 뒤집기" title="판 뒤집기">⇅</button></div>
+    </div>
+    <div class="side">
+      <button class="back" id="back">← 오프닝 목록</button>
+      <h1 id="oname"></h1>
+      <div class="chips" id="chips"></div>
+      <div class="panel">
+        <div class="fb" id="fb"></div>
+        <div class="explain" id="explain"></div>
+        <div class="row acts" id="pbtns" hidden><button id="nextLine" class="on"></button><button id="again">표시 없이 다시</button></div>
+        <details class="more" id="more"><summary>더보기</summary>
+          <div class="moves" id="moves"></div>
+          <div class="legend"><i style="background:#f08c00"></i>공격·노리는 곳<i style="background:#3c8cff"></i>지키거나 살피는 곳<i style="background:#4f9f3f"></i>앞으로 갈 길</div>
+          <div class="row acts"><button id="copyO">질문할 내용 복사</button></div>
+          <h2>이름 유래</h2><div class="origin" id="origin"></div>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="v-puzzle" class="w" hidden>
+  <div class="pick" id="pick"></div>
+  <div class="play">
+    <div>
+      <div class="bd" id="pbd"></div>
+      <div class="nav"><button id="pPrev" aria-label="이전 수">◀</button><span class="cnt" id="pCnt"></span><button id="pNext" aria-label="다음 수">▶</button><span class="sp"></span><button id="pFlip" aria-label="판 뒤집기" title="판 뒤집기">⇅</button></div>
+    </div>
+    <div class="side">
+      <div class="filter" id="filter"><label>난이도<select id="lv"></select></label><label>주제<select id="th"></select></label></div>
+      <div class="panel" id="pp"></div>
+      <div class="meta" id="meta"></div>
+    </div>
+  </div>
+</section>
+
+<footer>퍼즐: <a href="https://database.lichess.org/#puzzles">Lichess 퍼즐 데이터베이스</a>(CC0), <a href="https://www.chess.com/daily">Chess.com 오늘의 퍼즐</a> · 판: chessground · 기물: cburnett · <a href="CREDITS.md">사용한 자료</a></footer>
+
+<script src="vendor/chess.js"></script>
+<script src="js/pieces.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

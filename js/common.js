@@ -1,0 +1,74 @@
+/* 같이 쓰는 것: 판, 소리, 저장, 설명 문장 */
+import { Chessground } from "../vendor/chessground.min.js";
+
+export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+export const rich = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+
+/* 저장 (이 브라우저에만 남는다) */
+const KEY = "boardgame-chess";
+export const store = (() => { let d = {}; try { d = JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){}
+  return { get:(k, v) => d[k] ?? v, set:(k, v) => { d[k] = v; try { localStorage.setItem(KEY, JSON.stringify(d)); } catch(e){} } }; })();
+
+/* 소리 */
+let actx = null, on = store.get("sound", true); const buf = {};
+const unlock = () => { try { actx = actx || new AudioContext(); if(actx.state==="suspended") actx.resume();
+  for(const k of ["move","capture"]) if(!buf[k]){ buf[k] = "…"; fetch(`sound/${k}.mp3`).then(r => r.arrayBuffer()).then(b => actx.decodeAudioData(b)).then(b => { buf[k] = b; }).catch(() => { buf[k] = null; }); } } catch(e){} };
+["pointerdown","keydown"].forEach(ev => document.addEventListener(ev, unlock, true));
+export function moveSound(san){ const b = buf[/x/.test(san) ? "capture" : "move"]; if(!on || !actx || !b || b==="…") return;
+  const s = actx.createBufferSource(), g = actx.createGain(); s.buffer = b; g.gain.value = .8; s.connect(g).connect(actx.destination); s.start(); }
+const tone = (list, type = "sine") => { if(!on || !actx) return; const t = actx.currentTime;
+  for(const [f, d, len, vol] of list){ const o = actx.createOscillator(), g = actx.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(.0001, t+d); g.gain.exponentialRampToValueAtTime(vol, t+d+.01); g.gain.exponentialRampToValueAtTime(.0001, t+d+len); o.connect(g).connect(actx.destination); o.start(t+d); o.stop(t+d+len+.05); } };
+export const errSound = () => tone([[260,0,.16,.14]]);
+export const okSound = () => tone([[784,0,.35,.14],[1046.5,.11,.5,.14]]);
+{ const b = document.getElementById("snd"), p = () => { b.textContent = on ? "소리 켬" : "소리 끔"; }; p();
+  b.onclick = () => { on = !on; store.set("sound", on); p(); if(on) setTimeout(() => moveSound("e4"), 80); }; }
+
+/* 판 */
+export const animMs = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 220;
+export function makeBoard(el, cfg = {}){
+  const w = document.createElement("div"); el.append(w);
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.setAttribute("viewBox", "0 0 800 800"); svg.classList.add("ov"); el.append(svg);
+  const cg = Chessground(w, { coordinates:true, animation:{enabled:animMs>0, duration:animMs}, highlight:{lastMove:true, check:true}, movable:{free:false, showDests:true}, premovable:{enabled:false}, predroppable:{enabled:false}, drawable:{enabled:true}, draggable:{showGhost:true, distance:3}, ...cfg });
+  let rz = 0; new ResizeObserver(() => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => cg.redrawAll()); }).observe(el);
+  return {cg, svg, el};
+}
+export const destsOf = (g, only) => { const m = new Map(); for(const v of g.moves({verbose:true})){ if(only && v.from!==only) continue; if(!m.has(v.from)) m.set(v.from, []); m.get(v.from).push(v.to); } return m; };
+export const colorOf = c => c==="w" ? "white" : "black";
+
+/* 승진할 기물 고르기 */
+export const needsPromo = (g, from, to) => { const p = g.get(from); return p && p.type==="p" && (to[1]==="8" || to[1]==="1"); };
+export function askPromo(el, color){ return new Promise(res => { const d = document.createElement("div"); d.className = "promo"; d.setAttribute("role", "dialog");
+  for(const [t, n] of [["q","퀸"],["n","나이트"],["r","룩"],["b","비숍"]]){ const b = document.createElement("button"); b.setAttribute("aria-label", n); b.dataset.t = t; b.style.backgroundImage = `url("${PIECE[color==="w" ? t.toUpperCase() : t]}")`; b.onclick = () => { d.remove(); res(t); }; d.append(b); }
+  el.append(d); d.querySelector("button").focus({preventScroll:true}); }); }
+
+/* 복사 */
+export async function copy(btn, text){ const old = btn.textContent; try { await navigator.clipboard.writeText(text); btn.textContent = "복사했어요"; }
+  catch(e){ const t = document.createElement("textarea"); t.value = text; document.body.append(t); t.select(); const ok = document.execCommand("copy"); t.remove(); btn.textContent = ok ? "복사했어요" : "복사하지 못했어요"; }
+  setTimeout(() => { btn.textContent = old; }, 1500); }
+
+/* ---------- 수를 말로 풀기 ---------- */
+export const NAME = {p:"폰", n:"나이트", b:"비숍", r:"룩", q:"퀸", k:"킹"}, VAL = {p:1, n:3, b:3, r:5, q:9, k:99};
+const last = w => { const c = w.charCodeAt(w.length-1); return c>=0xAC00 ? (c-0xAC00)%28 : 0; };
+export const josa = (w, a, b) => w + (last(w) ? a : b);           /* 받침 있으면 a, 없으면 b */
+const DIG = {1:1,2:0,3:1,4:0,5:0,6:1,7:1,8:1};
+export const sqJ = (s, a, b) => s + (DIG[s[1]] ? a : b);
+export const sqTo = s => s + ((s[1]==="3" || s[1]==="6") ? "으로" : "로");
+const flip = fen => { const p = fen.split(" "); p[1] = p[1]==="w" ? "b" : "w"; p[3] = "-"; return p.join(" "); };
+/* 그 칸의 기물이 잡으면 이득인 상대 기물들 */
+export function threats(fen, sq){ const g = new Chess(); if(!g.load(flip(fen))) return []; const me = g.get(sq); if(!me) return [];
+  return g.moves({square:sq, verbose:true}).filter(m => m.captured && m.captured!=="k").filter((m, i, a) => a.findIndex(x => x.to===m.to)===i).filter(m => { if(VAL[m.captured] > VAL[me.type]) return true;
+    const h = new Chess(g.fen()); h.move(m); return m.captured!=="p" && !h.moves({verbose:true}).some(x => x.to===m.to); }).map(m => ({sq:m.to, t:m.captured})); }
+export function tell(fen, mv, prev){ const g = new Chess(fen), was = g.in_check(), only = g.moves().length===1, m = g.move(mv), after = g.fen(); if(!m) return "";
+  const me = NAME[m.piece]; let s;
+  if(m.san.startsWith("O-O")) s = m.san.startsWith("O-O-O") ? "퀸 쪽으로 캐슬링해요" : "킹 쪽으로 캐슬링해요";
+  else if(m.flags.includes("e")) s = `폰이 지나간 폰을 앙파상으로 잡아요`;
+  else if(m.captured) s = `${josa(me,"이","가")} ${m.to}의 ${josa(NAME[m.captured],"을","를")} ${prev && prev.to===m.to && prev.captured ? "되잡아요" : "잡아요"}`;
+  else s = `${josa(me,"이","가")} ${sqTo(m.to)} ${was && m.piece==="k" ? "피해요" : "가요"}`;
+  if(m.promotion) s += `. 끝줄에 닿아서 ${josa(NAME[m.promotion],"으로","로")} 승진해요`;
+  if(g.in_checkmate()) return `${s}. **체크메이트예요.**`;
+  const T = threats(after, m.to), nm = T.sort((a,b) => VAL[b.t]-VAL[a.t]).map(t => `${t.sq} ${NAME[t.t]}`);
+  if(g.in_check()){ s += ". **체크**예요"; if(nm.length) s += `. 동시에 ${josa(nm[0],"을","를")} 노려요`; }
+  else if(nm.length>=2) s += `. ${josa(nm[0],"과","와")} ${josa(nm[1],"을","를")} **한꺼번에 노려요**`;
+  else if(nm.length===1) s += `. 이제 ${josa(nm[0],"을","를")} 노려요`;
+  if(only) s += ". 둘 수 있는 수가 이것뿐이에요";
+  return s + "."; }
