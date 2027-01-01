@@ -1,8 +1,8 @@
 /* 자세한 해설: 글과 판이 같이 움직인다.
    글 속 [구절](표시): @n 그 문단 수순에서 n수 뒤, =a1b2.c3d4 따로 보여 줄 수순, e4 그 칸, e1>h4 노림, e1-h4 지킴
    문단: t 글, m 판에서 둘 수순, k 글 아래에 풀어 줄 용어, d 다 두고 나서 남길 표시(없으면 글 속 표시에서 고른다) */
-import { rich, moveSound } from "./common.js?v=2701020427";
-import { THEME } from "./themes.js?v=2701020427";
+import { rich, moveSound } from "./common.js?v=2701020433";
+import { THEME } from "./themes.js?v=2701020433";
 const uci = u => ({from:u.slice(0,2), to:u.slice(2,4), promotion:u[4] || "q"});
 const walk = (fen, L, last, cap) => { const c = new Chess(fen), o = [{fen, last, cap}]; for(const u of L){ const m = c.move(uci(u)); if(!m) break; o.push({fen:c.fen(), last:[m.from, m.to], san:m.san, cap:m.captured}); } return o; };
 const isMove = k => k[0]==="@" || k[0]==="=";
@@ -20,12 +20,13 @@ export function explainer(el, P, show, change){
   /* 걸음: 한 번 누를 때 한 수. 문단은 앞 문단이 멈춘 자리에서 이어지고, 다른 길은 갈라지는 자리에서 시작한다 */
   const Q = []; let got = 0, k = 0; S.forEach((L, i) => { const end = L.length-1; let a; if(sol(P.x[i])){ a = Math.min(got, end); got = Math.max(got, end); } else { a = 0; while(P.x[i].m[a]===P.line[a] && a<P.line.length) a++; } for(let n = a; n<=end; n++) Q.push({i, n}); });
   const rest = () => draw(S[cur][Q[k].n], auto[cur][Q[k].n]);
-  function go(q, snd){ if(q<0 || q>=Q.length) return; const nw = Q[q].i!==cur || !el.querySelector(".xs.now"), fwd = q===k+1; run++; k = q; cur = Q[q].i; hover = null; if(nw){ el.querySelectorAll(".xs").forEach((d, n) => d.classList.toggle("now", n===cur)); el.scrollTop = 0; } change(k, Q.length); const s = S[cur][Q[k].n]; if(fwd && snd && s.san && s.fen!==at?.fen) moveSound(s.san); rest(); }
+  function go(q, snd){ if(q<0 || q>=Q.length) return; const nw = Q[q].i!==cur || !el.querySelector(".xs.now"), fwd = q===k+1; run++; clearTimeout(wait); k = q; cur = Q[q].i; hover = null; if(nw){ el.querySelectorAll(".xs").forEach((d, n) => d.classList.toggle("now", n===cur)); el.scrollTop = 0; } change(k, Q.length); const s = S[cur][Q[k].n]; if(fwd && snd && s.san && s.fen!==at?.fen) moveSound(s.san); rest(); }
   const point = h => { if(h===hover) return; hover = h; if(h==null) return rest(); const {i, k:K} = marks[h]; run++;
     let s = S[i][Q[k].n], R = road(i); const sh = []; for(const x of K){ if(x[0]==="@") s = S[i][+x.slice(1)]; else if(x[0]==="="){ const w = walk(P.fen, x.slice(1).split(".")); s = w[w.length-1]; R = {L:w, main:false}; } else sh.push(shape(x)); } draw(s, sh, R); };
-  const of = e => { const s = e.target.closest(".hv"); return s ? +s.dataset.h : null; }; let wait = 0;
-  el.onpointerover = e => { if(e.pointerType!=="mouse") return; clearTimeout(wait); const h = of(e); if(h!=null) wait = setTimeout(() => point(h), 60); else if(hover!=null) wait = setTimeout(() => point(null), 160); };
-  el.onpointerleave = e => { if(e.pointerType==="mouse"){ clearTimeout(wait); if(hover!=null) point(null); } };
+  const of = e => { const s = e.target.closest(".hv"); return s ? +s.dataset.h : null; }; let wait = 0, aim = null;
+  /* 마우스를 실제로 움직였을 때만 반응한다. 가만히 있는 마우스 밑에 글이 나타난 것은 올린 게 아니다 */
+  el.onpointermove = e => { if(e.pointerType!=="mouse" || (!e.movementX && !e.movementY)) return; const h = of(e); if(h===aim) return; aim = h; clearTimeout(wait); if(h!=null) wait = setTimeout(() => point(h), 60); else if(hover!=null) wait = setTimeout(() => point(null), 160); };
+  el.onpointerleave = e => { if(e.pointerType==="mouse"){ aim = null; clearTimeout(wait); if(hover!=null) point(null); } };
   el.onfocusin = e => { if(of(e)!=null && e.target.matches(":focus-visible")) point(of(e)); };
   el.onclick = e => { const h = of(e); if(h!=null && matchMedia("(hover:none)").matches) point(h===hover ? null : h); };
   return {go, next:() => go(k+1, true), prev:() => go(k-1), at:() => k, para:() => cur, stop:() => { run++; clearTimeout(wait); },
