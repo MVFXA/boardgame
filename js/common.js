@@ -1,5 +1,5 @@
 /* 같이 쓰는 것: 판, 소리, 저장, 설명 문장 */
-import { Chessground } from "../vendor/chessground.min.js?v=2701020155";
+import { Chessground } from "../vendor/chessground.min.js?v=2701020158";
 
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 export const rich = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
@@ -17,7 +17,7 @@ const unlock = () => { try { actx = actx || new AudioContext(); if(actx.state===
 ["pointerdown","keydown"].forEach(ev => document.addEventListener(ev, unlock, true));
 export function moveSound(san){ const b = buf[/x/.test(san) ? "capture" : "move"]; if(!on || !actx || !b || b==="…") return;
   const s = actx.createBufferSource(); s.buffer = b; s.connect(actx.destination); s.start(); }
-{ const b = document.getElementById("snd"), f = document.getElementById("sndFile"), p = t => { b.textContent = t || (!mine() ? "소리 넣기" : on ? "소리 켬" : "소리 끔"); }; p();
+{ const b = document.getElementById("snd"), f = document.getElementById("sndFile"), n = document.getElementById("sndNew"), p = t => { b.textContent = !mine() ? "소리 넣기" : on ? "끄기" : "켜기"; n.hidden = !mine(); document.getElementById("sndS").textContent = t || (!mine() ? "넣은 소리가 없어요" : on ? "켜져 있어요" : "꺼져 있어요"); }; p(); n.onclick = () => f.click();
   b.onclick = () => { if(!mine()) return f.click(); on = !on; store.set("sound", on); p(); if(on) setTimeout(() => moveSound("e4"), 80); };
   const say = t => { p(t); setTimeout(() => p(), 3000); };
   f.onchange = async () => { const L = [...f.files]; f.value = ""; if(L.length!==2) return say("파일 두 개를 함께 골라 주세요");

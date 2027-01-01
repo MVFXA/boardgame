@@ -1,7 +1,7 @@
 /* 퍼즐: Lichess에서 평가가 좋은 것만 골라 계속 풀기 */
-import { makeBoard, destsOf, colorOf, moveSound, rich, esc, store, needsPromo, askPromo, copy, tell, NAME, josa, threats, animMs } from "./common.js?v=2701020155";
-import { THEME, PICK, explainThemes } from "./themes.js?v=2701020155";
-import { search } from "./engine.js?v=2701020155";
+import { makeBoard, destsOf, colorOf, moveSound, rich, esc, store, needsPromo, askPromo, copy, tell, NAME, josa, threats, animMs } from "./common.js?v=2701020158";
+import { THEME, PICK, explainThemes } from "./themes.js?v=2701020158";
+import { search } from "./engine.js?v=2701020158";
 const $ = s => document.querySelector(s);
 const LV = ["보통 (1300~1500)","어려움 (1500~1800)","고수 (1800 위)"];
 let B = null, P = null, g = null, idx = 0, ply = 0, state = "", flipped = false, token = 0, note = "", why = "", hint = 0, wrong = null, stat = {};
@@ -12,7 +12,7 @@ const side = c => c==="w" ? "백" : "흑";
 /* ---------- 퍼즐 가져오기 ---------- */
 const cache = {};
 async function getJSON(u){ const r = await fetch(u); if(!r.ok) throw new Error(r.status); return r.json(); }
-async function fromPool(){ const lv = store.get("level", 0), th = store.get("th", ""), k = "pool"+lv; if(!cache[k]) cache[k] = await getJSON(`chess/data/p${lv}.json?v=2701020155`);
+async function fromPool(){ const lv = store.get("level", 0), th = store.get("th", ""), k = "pool"+lv; if(!cache[k]) cache[k] = await getJSON(`chess/data/p${lv}.json?v=2701020158`);
   const seen = store.get("solved", {}), S = new Set(seen[lv] || []); let L = cache[k].filter(x => !th || x[4].split(" ").includes(th)), N = L.filter(x => !S.has(x[0]));
   if(!L.length) return null;
   if(!N.length){ seen[lv] = (seen[lv] || []).filter(id => !L.some(x => x[0]===id)); store.set("solved", seen); N = L; }
@@ -39,7 +39,7 @@ function panel(msg){ const el = $("#pp"), nav = state==="done"; $("#pPrev").disa
   if(state==="load"){ el.innerHTML = `<div class="say">${msg}</div>`; $("#meta").innerHTML = ""; return; }
   if(state==="fail"){ el.innerHTML = '<div class="turn">퍼즐을 불러오지 못했어요</div><div class="say">인터넷 연결을 확인하고 다시 눌러 주세요.</div><div class="row acts"><button class="on" id="aRetry">다시 불러오기</button></div>'; $("#meta").innerHTML = ""; bind(); return; }
   if(state==="none"){ el.innerHTML = '<div class="turn">이 난이도에는 없는 주제예요</div><div class="say">난이도나 주제를 바꿔 보세요.</div>'; $("#meta").innerHTML = ""; return; }
-  const meta = [P.rating && state==="done" ? `난이도 ${P.rating}` : "", `<a href="${esc(P.url)}" target="_blank" rel="noopener">${P.from}에서 보기</a>`]; $("#meta").innerHTML = meta.filter(Boolean).map(x => `<span>${x}</span>`).join("");
+  const meta = [P.rating && state==="done" ? `난이도 ${P.rating}` : "", `<a href="${esc(P.url)}" target="_blank" rel="noopener">${P.from}에서 보기</a>`, `<a href="https://claude.ai/artifact/VdvHAANSmmJ4WE8XzaPGwm" target="_blank" rel="noopener">스크린샷 해설</a>`]; $("#meta").innerHTML = meta.filter(Boolean).map(x => `<span>${x}</span>`).join("");
   if(state!=="done"){ const mate = P.themes.find(t => /^mateIn/.test(t));
     el.innerHTML = `<div class="turn"><i class="${P.me==="b" ? "b" : ""}"></i>${side(P.me)} 차례예요</div><div class="say" aria-live="polite">${note || "가장 좋은 수를 찾아보세요."}</div>${why ? `<div class="why">${why}</div>` : ""}<div class="row acts">${wrong && !why ? '<button id="aWhy">왜 안 될까요?</button>' : ""}<button id="aHint"${hint>1 ? " disabled" : ""}>${hint ? "갈 곳도 보기" : "힌트"}</button><button id="aShow">정답 보기</button><button id="aNext">넘기기</button></div>`; }
   else { const T = explainThemes(P.themes), s = P.steps[ply-1];
@@ -78,11 +78,13 @@ async function explainWrong(){ const my = token, W = wrong; if(!W) return; why =
     t += b?.mate>0 ? `${b.mate===1 ? "한 수 만에" : b.mate+"수 안에"} 메이트할 수 있는 자리인데, 그 기회를 놓쳐요.` : `내 쪽에서 본 점수는 정답일 때 ${best}, 이 수는 ${mine>0 ? "+" : ""}${mine.toFixed(1)}${/[2459]$/.test(mine.toFixed(1)) ? "예요" : "이에요"}(폰 하나가 1점).`; }
   why = rich(t); paint(); panel(); }
 
+/* ---------- 설정 창의 난이도·주제 ---------- */
+$("#lv").innerHTML = LV.map((n, i) => `<option value="${i}">${n}</option>`).join(""); $("#lv").value = store.get("level", 0);
+$("#th").innerHTML = '<option value="">전부 섞어서</option>' + PICK.map(([h, L]) => `<optgroup label="${h}">${L.map(t => `<option value="${t}">${THEME[t][0]}</option>`).join("")}</optgroup>`).join(""); $("#th").value = store.get("th", "");
+$("#lv").onchange = e => { store.set("level", +e.target.value); if(B) load(); }; $("#th").onchange = e => { store.set("th", e.target.value); if(B) load(); };
+
 export function openPuzzle(){ if(B){ B.cg.redrawAll(); return; }
   B = makeBoard($("#pbd"), {movable:{free:false, showDests:true, events:{after:moved}}});
-  $("#lv").innerHTML = LV.map((n, i) => `<option value="${i}">${n}</option>`).join(""); $("#lv").value = store.get("level", 0);
-  $("#th").innerHTML = '<option value="">전부 섞어서</option>' + PICK.map(([h, L]) => `<optgroup label="${h}">${L.map(t => `<option value="${t}">${THEME[t][0]}</option>`).join("")}</optgroup>`).join(""); $("#th").value = store.get("th", "");
-  $("#lv").onchange = e => { store.set("level", +e.target.value); load(); }; $("#th").onchange = e => { store.set("th", e.target.value); load(); };
   $("#pPrev").onclick = () => go(ply-1); $("#pNext").onclick = () => go(ply+1); $("#pFlip").onclick = () => { flipped = !flipped; B.cg.set({orientation:colorOf(flipped ? "b" : "w")}); };
   document.addEventListener("keydown", e => { if($("#v-puzzle").hidden || /INPUT|SELECT/.test(e.target.tagName)) return; if(e.key==="ArrowRight"){ if(state==="done" && ply>=P.steps.length) return; go(ply+1); } if(e.key==="ArrowLeft") go(ply-1); });
   load(); }
