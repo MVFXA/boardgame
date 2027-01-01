@@ -1,10 +1,10 @@
 /* 퍼즐: Lichess에서 평가가 좋은 것만 골라 계속 풀기 */
-import { makeBoard, destsOf, colorOf, moveSound, rich, esc, store, needsPromo, askPromo, copy, tell } from "./common.js?v=2701020511";
-import { THEME, PICK, explainThemes } from "./themes.js?v=2701020511";
-import { search, known } from "./engine.js?v=2701020511";
-import { judge, sideOf as side } from "./judge.js?v=2701020511";
-import { IC } from "./icons.js?v=2701020511";
-import { explainer } from "./explain.js?v=2701020511";
+import { makeBoard, destsOf, colorOf, moveSound, rich, esc, store, needsPromo, askPromo, copy, tell } from "./common.js?v=2701020535";
+import { THEME, PICK, explainThemes } from "./themes.js?v=2701020535";
+import { search, known } from "./engine.js?v=2701020535";
+import { judge, sideOf as side } from "./judge.js?v=2701020535";
+import { IC } from "./icons.js?v=2701020535";
+import { explainer } from "./explain.js?v=2701020535";
 const $ = s => document.querySelector(s);
 const LV = ["보통 (1300~1500)","어려움 (1500~1800)","고수 (1800 위)"];
 let B = null, P = null, g = null, idx = 0, ply = 0, state = "", flipped = false, token = 0, note = "", why = "", hint = 0, wrong = null, X = null, T = null, H = null, shown = null;
@@ -16,11 +16,11 @@ const rateOf = () => `<span class="rate">${P.rating ? `<span class="rn">난이�
 const cache = {};
 async function getJSON(u){ const r = await fetch(u); if(!r.ok) throw new Error(r.status); return r.json(); }
 /* 해설을 써 둔 퍼즐: 고른 난이도와 주제에 안 푼 것이 있으면 먼저 낸다 */
-const explained = async () => cache.x = cache.x || await getJSON("chess/data/explain.json?v=2701020511").catch(() => []);
+const explained = async () => cache.x = cache.x || await getJSON("chess/data/explain.json?v=2701020535").catch(() => []);
 const copyOf = p => ({...p, lm:p.pre && [p.pre.uci.slice(0,2), p.pre.uci.slice(2,4)]});
 async function fromPool(id){ const E = await explained(); if(id){ const p = E.find(x => x.id===id); if(p) return copyOf(p); }
   { const l = store.get("level", 0), t = store.get("th", ""), s = new Set(store.get("solved", {})[l] || []), A = E.filter(x => x.lv===l && !s.has(x.id) && (!t || x.themes.includes(t))), R = A.filter(x => x.rating), L = R.length ? R : A; if(L.length) return copyOf(L[Math.floor(Math.random()*L.length)]); }
-  const lv = store.get("level", 0), th = store.get("th", ""), k = "pool"+lv; if(!cache[k]) cache[k] = await getJSON(`chess/data/p${lv}.json?v=2701020511`);
+  const lv = store.get("level", 0), th = store.get("th", ""), k = "pool"+lv; if(!cache[k]) cache[k] = await getJSON(`chess/data/p${lv}.json?v=2701020535`);
   const seen = store.get("solved", {}), S = new Set(seen[lv] || []); let L = cache[k].filter(x => !th || x[4].split(" ").includes(th)), N = L.filter(x => !S.has(x[0]));
   if(!L.length) return null;
   if(!N.length){ seen[lv] = (seen[lv] || []).filter(id => !L.some(x => x[0]===id)); store.set("solved", seen); N = L; }
@@ -71,7 +71,7 @@ function panel(msg){ const el = $("#pp"), nav = state==="done"; if(state==="expl
   if(state!=="done"){ const mate = P.themes.find(t => /^mateIn/.test(t));
     el.innerHTML = `<div class="turn"><i class="${P.me==="b" ? "b" : ""}"></i>${side(P.me)} 차례예요<span class="rate"></span>${flip()}</div><div class="say" aria-live="polite">${note || "가장 좋은 수를 찾아보세요."}</div>${why ? `<div class="why">${why}</div>` : ""}<div class="foot">${P.pre ? `<button class="ib" id="pPrev" aria-label="시작 이전 보기" title="시작 이전 보기"${state==="play" ? "" : " disabled"}>${IC.prev}</button>` : ""}${wrong && !why ? '<button id="aWhy">왜 안 될까요?</button>' : ""}<button id="aHint"${hint>1 ? " disabled" : ""}>${hint ? "갈 곳도 보기" : "힌트"}</button><button id="aShow">정답 보기</button><button id="aNext">넘기기</button></div>`; }
   else { const T = explainThemes(P.themes), s = P.steps[ply-1];
-    el.innerHTML = `<div class="turn ${P.shown ? "" : "ok"}">${P.shown ? "정답 수순" : "맞았어요!"}${pill()}${rateOf()}${flip()}${ib("aAgain", "again", "다시 풀기")}${ib("aCopy", "copy", "질문할 내용 복사")}</div><div class="say">${s ? `<b>${side(s.color)} ${esc(s.san)}</b> ${rich(tell(s.before, {from:s.from, to:s.to, promotion:s.promotion}, P.steps[ply-2]))}` : `${side(P.me)}이 둘 차례예요. 화살표를 누르면 한 수씩 볼 수 있어요.`}</div>${T.length && !P.x ? `<div class="themes">${T.map(t => `<p><b>${THEME[t][0]}</b> ${THEME[t][1]}</p>`).join("")}</div>` : ""}<p class="tip">기물을 끌어서 직접 둬 볼 수도 있어요.</p>${lane(P.steps.map((m, i) => `<span data-p="${i+1}" class="${ply===i+1 ? "cur" : ""}">${num(i)}${esc(m.san)}</span>`).join(" "))}<div class="foot dn">${steps("pPrev", "pCnt", "pNext", "수")}${P.x ? '<button id="aNext">다음 퍼즐</button><button class="on" id="aX">자세한 해설</button>' : '<button class="on" id="aNext">다음 퍼즐</button>'}</div>`;
+    el.innerHTML = `<div class="turn ${P.shown ? "" : "ok"}">${P.shown ? "정답 수순" : "맞았어요!"}${pill()}${rateOf()}<button class="on" id="aNext">다음 퍼즐</button></div><div class="say">${s ? `<b>${side(s.color)} ${esc(s.san)}</b> ${rich(tell(s.before, {from:s.from, to:s.to, promotion:s.promotion}, P.steps[ply-2]))}` : `${side(P.me)}이 둘 차례예요. 화살표를 누르면 한 수씩 볼 수 있어요.`}</div>${T.length && !P.x ? `<div class="themes">${T.map(t => `<p><b>${THEME[t][0]}</b> ${THEME[t][1]}</p>`).join("")}</div>` : ""}<p class="tip">기물을 끌어서 직접 둬 볼 수도 있어요.</p>${lane(P.steps.map((m, i) => `<span data-p="${i+1}" class="${ply===i+1 ? "cur" : ""}">${num(i)}${esc(m.san)}</span>`).join(" "))}<div class="foot dn">${steps("pPrev", "pCnt", "pNext", "수")}${flip()}${ib("aAgain", "again", "다시 풀기")}${ib("aCopy", "copy", "질문할 내용 복사")}${P.x ? '<button id="aX">자세한 해설</button>' : ""}</div>`;
     el.querySelectorAll(".mvs span").forEach(e => { e.onclick = () => go(+e.dataset.p); }); $("#pCnt").textContent = `${ply} / ${P.steps.length}`; $("#pPrev").disabled = !ply && !P.pre; $("#pNext").disabled = ply>=P.steps.length; $("#pNext").onclick = fwd; }
   bind(); }
 function bind(){ const on = (id, f) => { const b = $("#"+id); if(b) b.onclick = () => f(b); };
@@ -87,14 +87,15 @@ const lane = html => `<div class="ml"><div class="mvs">${html}</div></div>`;
 const OTHER = '<em>다르게 둘 때</em> ';
 /* 자세한 해설 */
 function explain(at){ ++token; state = "explain"; T = H = null; const el = $("#pp"); el.classList.add("fix");
-  el.innerHTML = `<div class="turn">해설${pill()}${rateOf()}${flip()}${ib("aAgain", "again", "다시 풀기")}${ib("xCopy", "copy", "질문할 내용 복사")}</div><div class="xt" id="xt"></div>${lane("")}<div class="foot">${steps("xPrev", "xCnt", "xFwd", "문단")}<button class="on" id="xNext">다음 퍼즐</button></div>`;
+  el.innerHTML = `<div class="turn">해설${pill()}${rateOf()}<button class="on" id="xNext">다음 퍼즐</button></div><div class="xt" id="xt"></div><div class="opt" id="xOpt"></div>${lane("")}<div class="foot">${steps("xPrev", "xCnt", "xFwd", "수")}${flip()}${ib("aAgain", "again", "다시 풀기")}${ib("xCopy", "copy", "질문할 내용 복사")}</div>`;
   const box = el.querySelector(".ml"); box.classList.add("lit"); let key = "";
   const show = (s, sh, R) => { const k = R.main+R.L.map(x => x.san).join(); if(k!==key){ key = k; box.lastChild.innerHTML = (R.main ? "" : OTHER)+R.L.slice(1).map((m, i) => `<span data-i="${i+1}">${num(i)}${esc(m.san)}</span>`).join(" "); box.lastChild.querySelectorAll("[data-i]").forEach(e => { e.onclick = () => X.to(R.L[+e.dataset.i], R); }); }
     box.lastChild.querySelectorAll("[data-i]").forEach((e, i) => e.classList.toggle("cur", i+1===R.n)); view(s, sh); };
-  X = explainer($("#xt"), P, show, (i, n) => { $("#xCnt").textContent = `${i+1} / ${n}`; $("#xPrev").disabled = !i && !P.pre; $("#xFwd").disabled = i===n-1; });
+  X = explainer($("#xt"), P, show, (i, n, br) => { $("#xOpt")?.classList.toggle("in", br!=null); $("#xCnt").textContent = `${i+1} / ${n}`; $("#xPrev").disabled = !i && (br!=null || !P.pre); $("#xFwd").disabled = i===n-1; });
+  { const o = $("#xOpt"); if(X.other.length){ o.innerHTML = `<div>${X.other.map(([i, q]) => `<button data-i="${i}">${esc(q)}</button>`).join("")}</div><div><button id="xBack">${IC.prev}정답으로 돌아가기</button></div>`; o.querySelectorAll("[data-i]").forEach(b => { b.onclick = () => X.pick(+b.dataset.i); }); $("#xBack").onclick = () => X.leave(); } else o.remove(); }
   $("#xPrev").onclick = back; $("#xFwd").onclick = () => X.next(); $("#xNext").onclick = () => load(); $("#xCopy").onclick = e => copy(e.currentTarget, ask()); $("#aAgain").onclick = () => { X.stop(); X = null; P.shown = false; start(++token); };
   { const m = box.lastChild; let h = 0; const A = X.all(); for(const L of A){ m.innerHTML = (A[0].some(x => x.fen===L[L.length-1].fen) ? "" : OTHER)+L.slice(1).map((x, i) => `<span>${num(i)}${esc(x.san)}</span>`).join(" "); h = Math.max(h, m.offsetHeight); } m.style.minHeight = h+"px"; }
-  X.go(at || 0); }
+  at ? X.restore(at) : X.go(0); }
 function toDone(n){ state = "done"; T = H = null; ply = n; paint(); panel(); }
 
 /* ---------- 시작 이전: 퍼즐이 나온 실제 게임의 수를 리체스에서 가져와 거꾸로 넘겨 본다 ---------- */
@@ -106,7 +107,7 @@ async function pull(p){ if(p.hist || p.pulling) return; p.pulling = true; p.fail
   catch(e){ p.fail = true; } p.pulling = false; if(P===p && state==="hist") drawHist(); }
 /* k: 지금 보던 장면에서 몇 수 전인가 */
 const road = () => [...(P.hist || scenes(P)), ...(H.from==="play" ? P.steps.slice(0, idx).map(s => ({fen:s.fen, last:[s.from, s.to], cap:s.captured, before:s.before, mv:s})) : [])];
-function past(k){ if(!P?.pre) return; if(!H){ H = {from: state==="explain" ? "x" : state, x:X?.at(), k:0}; X?.stop(); X = null; ++token; state = "hist"; pull(P); }
+function past(k){ if(!P?.pre) return; if(!H){ H = {from: state==="explain" ? "x" : state, x:X?.pos(), k:0}; X?.stop(); X = null; ++token; state = "hist"; pull(P); }
   const L = road(), up = k<H.k; if(k<=0) return leave(); if(k>=L.length){ if(P.fail) pull(P); drawHist(); return; } H.k = k; if(up) moveSound(L[L.length-1-k].mv?.san || ""); drawHist(); }
 function leave(){ const h = H; H = null; ++token; if(h.from==="x") explain(h.x); else if(h.from==="done") toDone(0); else { state = "play"; paint(); panel(); } }
 function drawHist(){ const L = road(), i = L.length-1-H.k, s = L[i], el = $("#pp"), full = !!P.hist; el.classList.add("fix");
@@ -114,13 +115,13 @@ function drawHist(){ const L = road(), i = L.length-1-H.k, s = L[i], el = $("#pp
   el.innerHTML = `<div class="turn">시작 이전${pill()}<span class="rate">${H.k}수 전</span>${flip()}</div><div class="say">${s.mv ? `<b>${side(s.mv.color)} ${esc(s.mv.san)}</b> ${rich(tell(s.before, {from:s.mv.from, to:s.mv.to, promotion:s.mv.promotion}, L[i-1]?.mv))}` : full ? "게임을 시작하는 자리예요." : "상대가 마지막 수를 두기 전이에요."}</div><div class="ml big"><span class="mll">게임 수순</span><div class="mvs hs">${full ? L.slice(1).map((m, k) => `<span data-k="${L.length-2-k}" class="${k+1===i ? "cur" : ""}">${no(k+1)}${esc(m.mv.san)}</span>`).join(" ") : `<p class="sc">${P.pulling ? "앞의 수를 불러오는 중이에요…" : "이 앞의 수는 불러오지 못했어요. ◀를 누르면 다시 해 볼게요."}</p>`}</div></div><div class="foot">${steps("hPrev", "hCnt", "hFwd", "수")}<button class="on" id="hBack">${H.from==="x" ? "해설로 돌아가기" : H.from==="done" ? "정답으로 돌아가기" : "퍼즐로 돌아가기"}</button></div>`;
   $("#hCnt").textContent = `${i} / ${L.length-1}`; if(!full) $("#hCnt").textContent = ""; $("#hPrev").disabled = !i && (full || P.pulling); $("#hPrev").onclick = back; $("#hFwd").onclick = fwd; $("#hBack").onclick = leave;
   el.querySelectorAll(".hs span").forEach(e => { e.onclick = () => past(+e.dataset.k); }); const box = el.querySelector(".hs"), cur = box.querySelector(".cur"); if(cur) box.scrollTop = cur.offsetTop-box.offsetTop-box.clientHeight/2; view(s); }
-const back = () => state==="hist" ? past(H.k+1) : state==="try" ? step(T.n-1) : state==="play" ? past(1) : X ? (X.at() ? X.prev() : past(1)) : state==="done" ? (ply ? go(ply-1) : past(1)) : 0;
+const back = () => state==="hist" ? past(H.k+1) : state==="try" ? step(T.n-1) : state==="play" ? past(1) : X ? (X.first() ? past(1) : X.prev()) : state==="done" ? (ply ? go(ply-1) : past(1)) : 0;
 const fwd = () => state==="hist" ? past(H.k-1) : state==="try" ? step(T.n+1) : X ? X.next() : go(ply+1);
 
 /* ---------- 직접 둬 보기 ---------- */
 async function tried(from, to){ const my = ++token, s = shown, was = state; X?.stop(); let pr; if(needsPromo(new Chess(s.fen), from, to)){ pr = await askPromo(B.el, new Chess(s.fen).turn()); if(my!==token) return; }
   const c = new Chess(s.fen), m = c.move({from, to, promotion:pr || "q"}); if(!m) return view(s);
-  if(was!=="try"){ T = {base:s, x: was==="explain" ? X.at() : null, h: was==="hist", ply, L:[], n:0}; X = null; state = "try"; }
+  if(was!=="try"){ T = {base:s, x: was==="explain" ? X.pos() : null, h: was==="hist", ply, L:[], n:0}; X = null; state = "try"; }
   put(m, s.fen, c.fen()); }
 function put(m, before, fen){ const a = at(); T.L = [...T.L.slice(0, T.n), {san:m.san, mv:m, before, fen, prior:a.cap && {to:a.last[1], t:a.cap}}]; moveSound(m.san); step(T.L.length); }
 const at = () => T.n ? {fen:T.L[T.n-1].fen, last:[T.L[T.n-1].mv.from, T.L[T.n-1].mv.to], cap:T.L[T.n-1].mv.captured} : T.base;
@@ -129,7 +130,7 @@ const red = u => ({orig:u.slice(0,2), dest:u.slice(2,4), brush:"red"});
 async function think(W){ if(W.busy) return; W.busy = true; const live = () => state==="try" && T.L[T.n-1]===W; let b, r; try { const over = new Chess(W.fen).game_over(); b = await search(W.before, 700); const on = follow(W.fen, () => open() && shown?.fen===W.fen); r = over ? null : await search(W.fen, 1200, null, on); W.say = judge(W, b, r); } catch(e){ W.say = {t:["엔진을 불러오지 못했어요."]}; }
   W.busy = false; if(live()){ drawTry(); view(at(), W.say.reply ? [red(W.say.reply)] : []); } }
 function drawTry(){ const el = $("#pp"), W = T.L[T.n-1], R = W?.say?.reply, back = T.h ? "보던 장면으로" : T.x!=null ? "해설로 돌아가기" : "정답으로 돌아가기"; el.classList.add("fix");
-  el.innerHTML = `<div class="turn">직접 둬 보기${pill()}<span class="rate"></span>${flip()}${ib("tCopy", "copy", "질문할 내용 복사")}</div><div class="tx" aria-live="polite">${!W ? "<p>여기서부터 둬 봤어요. 다른 수를 둬 보거나 화살표로 넘겨 보세요.</p>" : W.say ? W.say.t.map(t => `<p>${rich(t)}</p>`).join("")+(W.say.score ? `<p class="sc">${W.say.score}</p>` : "") : '<p class="sc">엔진이 살펴보는 중이에요…</p>'}</div>${lane("직접 둔 수", T.L.map((m, i) => `<span data-n="${i+1}" class="${T.n===i+1 ? "cur" : ""}">${side(m.mv.color)} ${esc(m.san)}</span>`).join(" "))}<div class="foot">${steps("tPrev", "tCnt", "tFwd", "수")}${R ? '<button id="tRep">상대 수 두기</button>' : ""}<button class="on" id="tBack">${back}</button></div>`;
+  el.innerHTML = `<div class="turn">직접 둬 보기${pill()}<span class="rate"></span>${flip()}${ib("tCopy", "copy", "질문할 내용 복사")}</div><div class="tx" aria-live="polite">${!W ? "<p>여기서부터 둬 봤어요. 다른 수를 둬 보거나 화살표로 넘겨 보세요.</p>" : W.say ? W.say.t.map(t => `<p>${rich(t)}</p>`).join("")+(W.say.score ? `<p class="sc">${W.say.score}</p>` : "") : '<p class="sc">엔진이 살펴보는 중이에요…</p>'}</div>${lane("<em>직접 둔 수</em> "+T.L.map((m, i) => `<span data-n="${i+1}" class="${T.n===i+1 ? "cur" : ""}">${side(m.mv.color)} ${esc(m.san)}</span>`).join(" "))}<div class="foot">${steps("tPrev", "tCnt", "tFwd", "수")}${R ? '<button id="tRep">상대 수 두기</button>' : ""}<button class="on" id="tBack">${back}</button></div>`;
   $("#tCnt").textContent = `${T.n} / ${T.L.length}`; $("#tPrev").disabled = !T.n; $("#tFwd").disabled = T.n===T.L.length; $("#tPrev").onclick = () => step(T.n-1); $("#tFwd").onclick = () => step(T.n+1); $("#tCopy").onclick = e => copy(e.currentTarget, ask());
   el.querySelectorAll(".mvs span").forEach(e => { e.onclick = () => step(+e.dataset.n); });
   if(R) $("#tRep").onclick = () => { const c = new Chess(W.fen), m = c.move(uci(R)); if(m) put(m, W.fen, c.fen()); };
@@ -164,7 +165,7 @@ export function openPuzzle(h = ""){ const id = h.startsWith("p-") ? h.slice(2) :
   B = makeBoard($("#pbd"), {movable:{free:false, showDests:true, events:{after:moved}}});
   $("#pp").addEventListener("click", e => { if(!e.target.closest("#pFlip")) return; flipped = !flipped; B.cg.set({orientation:colorOf(flipped ? "b" : "w")}); gauge(); });
   /* 판 위에서 휠을 굴리면 한 수씩. 더 갈 데가 없으면 평소처럼 화면이 움직인다 */
-  { let sum = 0, last = 0; $("#pbd").addEventListener("wheel", e => { if(!free() || e.ctrlKey || !e.deltaY) return; const down = e.deltaY>0, b = $("#pp").querySelector(down ? "#xFwd,#pNext,#tFwd,#hFwd" : "#xPrev,#pPrev,#tPrev,#hPrev"); if(!b || b.disabled || !down && (X ? !X.at() : state==="done" && !ply)) return; e.preventDefault();
+  { let sum = 0, last = 0; $("#pbd").addEventListener("wheel", e => { if(!free() || e.ctrlKey || !e.deltaY) return; const down = e.deltaY>0, b = $("#pp").querySelector(down ? "#xFwd,#pNext,#tFwd,#hFwd" : "#xPrev,#pPrev,#tPrev,#hPrev"); if(!b || b.disabled || !down && (X ? X.first() : state==="done" && !ply)) return; e.preventDefault();
     const now = performance.now(); if(now-last>300 || sum*e.deltaY<0) sum = 0; sum += e.deltaMode ? e.deltaY*40 : e.deltaY; if(Math.abs(sum)<40 || now-last<90) return; sum = 0; last = now; down ? fwd() : back(); }, {passive:false}); }
   document.addEventListener("keydown", e => { if($("#v-puzzle").hidden || /INPUT|SELECT/.test(e.target.tagName)) return; if(e.key==="ArrowRight") fwd(); if(e.key==="ArrowLeft") back(); });
   load(id); }

@@ -1,8 +1,8 @@
-import "./layout.js?v=2701020511";
-import { store } from "./common.js?v=2701020511";
-import { openRules } from "./rules.js?v=2701020511";
-import { openOpenings } from "./openings.js?v=2701020511";
-import { openPuzzle } from "./puzzle.js?v=2701020511";
+import "./layout.js?v=2701020535";
+import { store } from "./common.js?v=2701020535";
+import { openRules } from "./rules.js?v=2701020535";
+import { openOpenings } from "./openings.js?v=2701020535";
+import { openPuzzle } from "./puzzle.js?v=2701020535";
 
 const V = {rules:openRules, strategy:openOpenings, puzzle:openPuzzle};
 function route(){ let h = location.hash.slice(1); const t = h.startsWith("o-") ? "strategy" : h.startsWith("p-") ? "puzzle" : V[h] ? h : store.get("tab", "puzzle");
