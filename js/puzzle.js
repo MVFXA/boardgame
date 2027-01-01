@@ -1,24 +1,25 @@
 /* 퍼즐: Lichess에서 평가가 좋은 것만 골라 계속 풀기 */
-import { makeBoard, destsOf, colorOf, moveSound, rich, esc, store, needsPromo, askPromo, copy, tell, NAME, josa, threats, animMs } from "./common.js?v=2701020233";
-import { THEME, PICK, explainThemes } from "./themes.js?v=2701020233";
-import { search } from "./engine.js?v=2701020233";
-import { explainer } from "./explain.js?v=2701020233";
+import { makeBoard, destsOf, colorOf, moveSound, rich, esc, store, needsPromo, askPromo, copy, tell, NAME, josa, threats, animMs } from "./common.js?v=2701020256";
+import { THEME, PICK, explainThemes } from "./themes.js?v=2701020256";
+import { search } from "./engine.js?v=2701020256";
+import { explainer } from "./explain.js?v=2701020256";
 const $ = s => document.querySelector(s);
 const LV = ["보통 (1300~1500)","어려움 (1500~1800)","고수 (1800 위)"];
 let B = null, P = null, g = null, idx = 0, ply = 0, state = "", flipped = false, token = 0, note = "", why = "", hint = 0, wrong = null, X = null;
 const uci = u => ({from:u.slice(0,2), to:u.slice(2,4), promotion:u[4] || "q"});
 const wait = ms => new Promise(r => setTimeout(r, ms));
+const rateOf = () => `<span class="rate">${P.rating ? "난이도 "+P.rating : "난이도 정보 없음"}</span>`;
 const side = c => c==="w" ? "백" : "흑";
 
 /* ---------- 퍼즐 가져오기 ---------- */
 const cache = {};
 async function getJSON(u){ const r = await fetch(u); if(!r.ok) throw new Error(r.status); return r.json(); }
-/* 해설을 써 둔 퍼즐: 안 푼 것이 있으면 먼저 낸다 */
-const explained = async () => cache.x = cache.x || await getJSON("chess/data/explain.json?v=2701020233").catch(() => []);
+/* 해설을 써 둔 퍼즐: 고른 난이도와 주제에 안 푼 것이 있으면 먼저 낸다 */
+const explained = async () => cache.x = cache.x || await getJSON("chess/data/explain.json?v=2701020256").catch(() => []);
 const copyOf = p => ({...p, lm:p.pre && [p.pre.uci.slice(0,2), p.pre.uci.slice(2,4)]});
 async function fromPool(id){ const E = await explained(); if(id){ const p = E.find(x => x.id===id); if(p) return copyOf(p); }
-  { const t = store.get("th", ""), s = store.get("solved", {}), p = E.find(x => !(s[x.lv] || []).includes(x.id) && (!t || x.themes.includes(t))); if(p) return copyOf(p); }
-  const lv = store.get("level", 0), th = store.get("th", ""), k = "pool"+lv; if(!cache[k]) cache[k] = await getJSON(`chess/data/p${lv}.json?v=2701020233`);
+  { const l = store.get("level", 0), t = store.get("th", ""), s = new Set(store.get("solved", {})[l] || []), A = E.filter(x => x.lv===l && !s.has(x.id) && (!t || x.themes.includes(t))), R = A.filter(x => x.rating), L = R.length ? R : A; if(L.length) return copyOf(L[Math.floor(Math.random()*L.length)]); }
+  const lv = store.get("level", 0), th = store.get("th", ""), k = "pool"+lv; if(!cache[k]) cache[k] = await getJSON(`chess/data/p${lv}.json?v=2701020256`);
   const seen = store.get("solved", {}), S = new Set(seen[lv] || []); let L = cache[k].filter(x => !th || x[4].split(" ").includes(th)), N = L.filter(x => !S.has(x[0]));
   if(!L.length) return null;
   if(!N.length){ seen[lv] = (seen[lv] || []).filter(id => !L.some(x => x[0]===id)); store.set("solved", seen); N = L; }
@@ -45,7 +46,7 @@ function panel(msg){ const el = $("#pp"), nav = state==="done"; $("#pPrev").disa
   if(state==="explain") return; if(state==="load"){ el.innerHTML = `<div class="say">${msg}</div>`; return; }
   if(state==="fail"){ el.innerHTML = '<div class="turn">퍼즐을 불러오지 못했어요</div><div class="say">인터넷 연결을 확인하고 다시 눌러 주세요.</div><div class="row acts"><button class="on" id="aRetry">다시 불러오기</button></div>'; bind(); return; }
   if(state==="none"){ el.innerHTML = '<div class="turn">이 난이도에는 없는 주제예요</div><div class="say">난이도나 주제를 바꿔 보세요.</div>'; return; }
-  el.dataset.id = P.id; const rate = P.rating ? `<span class="rate">난이도 ${P.rating}</span>` : "";
+  el.dataset.id = P.id; const rate = rateOf();
   if(state!=="done"){ const mate = P.themes.find(t => /^mateIn/.test(t));
     el.innerHTML = `<div class="turn"><i class="${P.me==="b" ? "b" : ""}"></i>${side(P.me)} 차례예요</div><div class="say" aria-live="polite">${note || "가장 좋은 수를 찾아보세요."}</div>${why ? `<div class="why">${why}</div>` : ""}<div class="row acts">${wrong && !why ? '<button id="aWhy">왜 안 될까요?</button>' : ""}<button id="aHint"${hint>1 ? " disabled" : ""}>${hint ? "갈 곳도 보기" : "힌트"}</button><button id="aShow">정답 보기</button><button id="aNext">넘기기</button></div>`; }
   else { const T = explainThemes(P.themes), s = P.steps[ply-1];
@@ -58,7 +59,7 @@ function bind(){ const on = (id, f) => { const b = $("#"+id); if(b) b.onclick = 
   on("aCopy", b => copy(b, `[체스 퍼즐]\n시작 위치(FEN): ${P.fen}\n${side(P.me)} 차례\n정답: ${P.steps.map((m, i) => num(i)+m.san).join(" ")}${P.themes.length ? `\n주제: ${P.themes.filter(t => THEME[t]).map(t => THEME[t][0]).join(", ")}` : ""}${ply ? `\n지금 보는 수: ${num(ply-1) || ""}${P.steps[ply-1].san}` : ""}\n\n질문: `)); }
 /* 자세한 해설 */
 function explain(){ ++token; state = "explain"; const el = $("#pp"); let N = 0;
-  el.innerHTML = `<div class="turn">해설${P.rating ? `<span class="rate">난이도 ${P.rating}</span>` : ""}</div><div class="xbar">${P.x.map((_, i) => `<button data-i="${i}" aria-label="${i+1}번째 장면"><i></i></button>`).join("")}</div><div class="xt" id="xt"></div><div class="row acts"><button class="on" id="xNext">다음</button><button id="xAgain">다시 보기</button><button id="xBack">해설 닫기</button></div>`;
+  el.innerHTML = `<div class="turn">해설${rateOf()}</div><div class="xbar">${P.x.map((_, i) => `<button data-i="${i}" aria-label="${i+1}번째 장면"><i></i></button>`).join("")}</div><div class="xt" id="xt"></div><div class="row acts"><button class="on" id="xNext">다음</button><button id="xAgain">다시 보기</button><button id="xBack">해설 닫기</button></div>`;
   const show = (s, shapes) => { const c = new Chess(s.fen); B.cg.set({fen:s.fen, orientation:colorOf(flipped ? "b" : "w"), turnColor:colorOf(c.turn()), lastMove:s.last, check:c.in_check(), movable:{color:undefined, dests:new Map()}}); B.cg.setAutoShapes(shapes); };
   X = explainer($("#xt"), P, show, (i, n) => { N = i; el.querySelectorAll(".xbar button").forEach((b, k) => { b.classList.toggle("done", k<=i); b.toggleAttribute("aria-current", k===i); }); $("#xNext").textContent = i===n-1 ? "다음 퍼즐" : "다음"; $("#pCnt").textContent = `${i+1} / ${n}`; $("#pPrev").disabled = !i; $("#pNext").disabled = i===n-1; });
   el.querySelectorAll(".xbar button").forEach(b => { b.onclick = () => X.play(+b.dataset.i); });
