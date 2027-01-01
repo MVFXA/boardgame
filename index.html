@@ -6,9 +6,9 @@
 <meta name="robots" content="noindex">
 <title>보드게임</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4'%3E%3Cpath fill='%23f0d9b5' d='M0 0h4v4H0z'/%3E%3Cpath fill='%23b58863' d='M2 0h2v2H2zM0 2h2v2H0z'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="vendor/chessground.base.css?v=2701020353">
-<link rel="stylesheet" href="vendor/chessground.cburnett.css?v=2701020353">
-<link rel="stylesheet" href="css/style.css?v=2701020353">
+<link rel="stylesheet" href="vendor/chessground.base.css?v=2701020409">
+<link rel="stylesheet" href="vendor/chessground.cburnett.css?v=2701020409">
+<link rel="stylesheet" href="css/style.css?v=2701020409">
 </head>
 <body>
 <header class="top"><div>
@@ -29,7 +29,6 @@
   <div id="study" class="play" hidden>
     <div>
       <div class="bd" id="board"></div>
-      <div class="nav"><button id="prev" class="ib" aria-label="이전 수"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M14.5 7l-6 5 6 5z"/></svg></button><span class="cnt" id="cnt"></span><button id="next" class="ib" aria-label="다음 수" title="대신 두기"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M9.5 7l6 5-6 5z"/></svg></button><span class="sp"></span><button id="flip" aria-label="판 뒤집기" title="판 뒤집기" class="ib"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 19V5M4.5 8.5L8 5l3.5 3.5M16 5v14M12.5 15.5L16 19l3.5-3.5"/></svg></button></div>
     </div>
     <div class="side">
       <button class="back" id="back">← 오프닝 목록</button>
@@ -38,6 +37,7 @@
       <div class="panel">
         <div class="fb" id="fb"></div>
         <div class="explain" id="explain"></div>
+        <div class="nav"><button id="prev" class="ib" aria-label="이전 수"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M14.5 7l-6 5 6 5z"/></svg></button><span class="cnt" id="cnt"></span><button id="next" class="ib" aria-label="다음 수" title="대신 두기"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M9.5 7l6 5-6 5z"/></svg></button><span class="sp"></span><button id="flip" aria-label="판 뒤집기" title="판 뒤집기" class="ib"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 19V5M4.5 8.5L8 5l3.5 3.5M16 5v14M12.5 15.5L16 19l3.5-3.5"/></svg></button></div>
         <div class="row acts" id="pbtns" hidden><button id="nextLine" class="on"></button><button id="again">표시 없이 다시</button></div>
         <details class="more" id="more"><summary>더보기</summary>
           <div class="moves" id="moves"></div>
@@ -54,7 +54,6 @@
   <div class="play">
     <div>
       <div class="bd" id="pbd"></div>
-      <div class="nav"><button id="pPrev" class="ib" aria-label="이전 수"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M14.5 7l-6 5 6 5z"/></svg></button><span class="cnt" id="pCnt"></span><button id="pNext" class="ib" aria-label="다음 수"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M9.5 7l6 5-6 5z"/></svg></button><span class="sp ev" id="pEv"></span><button id="pFlip" aria-label="판 뒤집기" title="판 뒤집기" class="ib"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 19V5M4.5 8.5L8 5l3.5 3.5M16 5v14M12.5 15.5L16 19l3.5-3.5"/></svg></button></div>
     </div>
     <div class="side">
       <div class="panel" id="pp"></div>
@@ -74,8 +73,8 @@
   <ul><li>퍼즐: <a href="https://database.lichess.org/#puzzles" target="_blank" rel="noopener">Lichess 퍼즐 데이터베이스</a> (CC0)</li><li>판: <a href="https://github.com/lichess-org/chessground" target="_blank" rel="noopener">chessground</a> (GPL-3.0)</li><li>기물: cburnett (GPLv2+)</li><li><a href="https://github.com/MVFXA/boardgame/blob/main/CREDITS.md" target="_blank" rel="noopener">전체 목록과 허가 조건</a></li></ul>
 </aside>
 
-<script src="vendor/chess.js?v=2701020353"></script>
-<script src="js/pieces.js?v=2701020353"></script>
-<script type="module" src="js/main.js?v=2701020353"></script>
+<script src="vendor/chess.js?v=2701020409"></script>
+<script src="js/pieces.js?v=2701020409"></script>
+<script type="module" src="js/main.js?v=2701020409"></script>
 </body>
 </html>

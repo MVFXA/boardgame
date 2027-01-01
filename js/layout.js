@@ -1,18 +1,18 @@
 /* 판 크기 조절과 설정 칸 */
-import { store } from "./common.js?v=2701020353";
-const $ = s => document.querySelector(s), GAP = 28, PAD = 20, SIDE = 330, STEP = 80, MIN = 320, PULL = 18;
+import { store } from "./common.js?v=2701020409";
+const $ = s => document.querySelector(s), GAP = 34, PAD = 20, SIDE = 330, STEP = 80, MIN = 320, PULL = 18;
 const narrow = matchMedia("(max-width:860px)"), root = document.documentElement, top = $(".top");
 const f8 = n => Math.floor(n/8)*8;
 
 /* ---------- 판 크기 ---------- */
 const vw = () => root.clientWidth, head = () => top.offsetHeight;
 const most = () => Math.max(MIN, f8(Math.min(vw() - PAD*2 - GAP - SIDE, innerHeight - head() - PAD - 12)));   /* 판 전체가 화면에 들어오는 최대 */
-const fit = () => Math.max(MIN, Math.min(most(), f8(innerHeight - head() - PAD - 84)));                        /* 아래 버튼까지 보이는 크기 */
-const wide = s => Math.max(1180, s + GAP + 560 + PAD*2), leftOf = s => Math.max(0, (vw() - wide(s))/2) + PAD;
+const fit = () => Math.max(MIN, Math.min(most(), f8(innerHeight - head() - PAD*2)));                        /* 아래 여백까지 보기 좋은 크기 */
+const wide = s => Math.max(1180, s + GAP + 460 + PAD*2), leftOf = s => Math.max(0, (vw() - wide(s))/2) + PAD;
 const snaps = () => { const a = [], M = most(), F = fit(); for(let s = MIN; s<=M; s += STEP) if(Math.abs(s-F)>PULL*1.5 && M-s>PULL*1.5) a.push(s); if(M-F>PULL) a.push(M); return [...a, F].sort((x, y) => x-y); };
 let size = 0;
 function apply(s){ size = f8(Math.max(MIN, Math.min(most(), s))); root.style.setProperty("--bs", size+"px"); root.style.setProperty("--w", wide(size)+"px"); place(); return size; }
-const restore = () => apply(store.get("boardSize", null) || Math.min(640, fit()));
+const restore = () => apply(store.get("boardSize", null) || Math.min(720, fit()));
 const keep = () => store.set("boardSize", size);
 
 const tip = document.createElement("div"); tip.className = "sizetip"; tip.hidden = true; document.body.append(tip);
