@@ -1,13 +1,13 @@
 /* 퍼즐: Lichess에서 평가가 좋은 것만 골라 계속 풀기 */
-import { makeBoard, destsOf, colorOf, moveSound, rich, esc, store, needsPromo, askPromo, copy, tell } from "./common.js?v=2701020339";
-import { THEME, PICK, explainThemes } from "./themes.js?v=2701020339";
-import { search, known } from "./engine.js?v=2701020339";
-import { judge, sideOf as side } from "./judge.js?v=2701020339";
-import { IC } from "./icons.js?v=2701020339";
-import { explainer } from "./explain.js?v=2701020339";
+import { makeBoard, destsOf, colorOf, moveSound, rich, esc, store, needsPromo, askPromo, copy, tell } from "./common.js?v=2701020353";
+import { THEME, PICK, explainThemes } from "./themes.js?v=2701020353";
+import { search, known } from "./engine.js?v=2701020353";
+import { judge, sideOf as side } from "./judge.js?v=2701020353";
+import { IC } from "./icons.js?v=2701020353";
+import { explainer } from "./explain.js?v=2701020353";
 const $ = s => document.querySelector(s);
 const LV = ["보통 (1300~1500)","어려움 (1500~1800)","고수 (1800 위)"];
-let B = null, P = null, g = null, idx = 0, ply = 0, state = "", flipped = false, token = 0, note = "", why = "", hint = 0, wrong = null, X = null, T = null, shown = null;
+let B = null, P = null, g = null, idx = 0, ply = 0, state = "", flipped = false, token = 0, note = "", why = "", hint = 0, wrong = null, X = null, T = null, H = null, shown = null;
 const uci = u => ({from:u.slice(0,2), to:u.slice(2,4), promotion:u[4] || "q"});
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const rateOf = () => `<span class="rate">${P.rating ? "난이도 "+P.rating : "난이도 정보 없음"}</span>`;
@@ -16,11 +16,11 @@ const rateOf = () => `<span class="rate">${P.rating ? "난이도 "+P.rating : "�
 const cache = {};
 async function getJSON(u){ const r = await fetch(u); if(!r.ok) throw new Error(r.status); return r.json(); }
 /* 해설을 써 둔 퍼즐: 고른 난이도와 주제에 안 푼 것이 있으면 먼저 낸다 */
-const explained = async () => cache.x = cache.x || await getJSON("chess/data/explain.json?v=2701020339").catch(() => []);
+const explained = async () => cache.x = cache.x || await getJSON("chess/data/explain.json?v=2701020353").catch(() => []);
 const copyOf = p => ({...p, lm:p.pre && [p.pre.uci.slice(0,2), p.pre.uci.slice(2,4)]});
 async function fromPool(id){ const E = await explained(); if(id){ const p = E.find(x => x.id===id); if(p) return copyOf(p); }
   { const l = store.get("level", 0), t = store.get("th", ""), s = new Set(store.get("solved", {})[l] || []), A = E.filter(x => x.lv===l && !s.has(x.id) && (!t || x.themes.includes(t))), R = A.filter(x => x.rating), L = R.length ? R : A; if(L.length) return copyOf(L[Math.floor(Math.random()*L.length)]); }
-  const lv = store.get("level", 0), th = store.get("th", ""), k = "pool"+lv; if(!cache[k]) cache[k] = await getJSON(`chess/data/p${lv}.json?v=2701020339`);
+  const lv = store.get("level", 0), th = store.get("th", ""), k = "pool"+lv; if(!cache[k]) cache[k] = await getJSON(`chess/data/p${lv}.json?v=2701020353`);
   const seen = store.get("solved", {}), S = new Set(seen[lv] || []); let L = cache[k].filter(x => !th || x[4].split(" ").includes(th)), N = L.filter(x => !S.has(x[0]));
   if(!L.length) return null;
   if(!N.length){ seen[lv] = (seen[lv] || []).filter(id => !L.some(x => x[0]===id)); store.set("solved", seen); N = L; }
@@ -29,7 +29,7 @@ async function fromPool(id){ const E = await explained(); if(id){ const p = E.fi
 function markSeen(){ const s = store.get("solved", {}); s[P.lv] = [...new Set([...(s[P.lv] || []), P.id])]; store.set("solved", s); }
 
 /* ---------- 시작 ---------- */
-async function load(id){ const my = ++token; X?.stop(); X = T = null; state = "load"; P = null; gauge(); panel("퍼즐을 불러오는 중…"); B.el.querySelector(".promo")?.remove();
+async function load(id){ const my = ++token; X?.stop(); X = T = H = null; state = "load"; P = null; gauge(); panel("퍼즐을 불러오는 중…"); B.el.querySelector(".promo")?.remove();
   let p; try { p = await fromPool(id); } catch(e){ if(my!==token) return; state = "fail"; panel(); return; }
   if(my!==token) return; if(!p){ state = "none"; panel(); return; } P = p; P.steps = []; P.cap = P.pre && new Chess(P.pre.fen).move(uci(P.pre.uci))?.captured; { const c = new Chess(P.fen); P.ok = true; for(const u of P.line){ const before = c.fen(), m = c.move(uci(u)); if(!m) break; P.steps.push({...m, before, fen:c.fen()}); } }
   P.me = P.fen.split(" ")[1]; flipped = P.me==="b"; start(my); }
@@ -38,7 +38,8 @@ async function start(my){ g = new Chess(P.fen); idx = 0; ply = 0; note = why = "
   paint(); panel(); }
 
 /* ---------- 그리기 ---------- */
-const open = () => state==="done" || state==="explain" || state==="try";
+const open = () => state==="done" || state==="explain" || (state==="try" || state==="hist") && H?.from!=="play";
+const free = () => state==="done" || state==="explain" || state==="try" || state==="hist";
 /* 다 푼 뒤의 장면: 어느 쪽 기물이든 끌어서 직접 둬 볼 수 있다 */
 function view(s, shapes = []){ shown = s; const c = new Chess(s.fen), t = colorOf(c.turn());
   B.cg.set({fen:s.fen, orientation:colorOf(flipped ? "b" : "w"), turnColor:t, lastMove:s.last, check:c.in_check(), movable:{color:t, dests:destsOf(c)}}); B.cg.setAutoShapes(shapes); gauge(); }
@@ -58,10 +59,12 @@ function meter(fen, r){ const c = new Chess(fen), w = c.turn()==="w", e = $("#pE
   $("#pbar i").style.height = p+"%"; e.textContent = t; $("#pbar").setAttribute("aria-label", "유리도: "+t); }
 function gauge(){ const bar = $("#pbar"), on = open(); bar.classList.toggle("on", on); bar.classList.toggle("flip", flipped); clearTimeout(gt); if(!on){ $("#pEv").textContent = ""; return; }
   const fen = shown.fen, k = known(fen), c = new Chess(fen); if(k || c.game_over()) return meter(fen, k); if(state==="try") return;
-  const same = () => open() && shown?.fen===fen; gt = setTimeout(async () => { try { const r = await search(fen, 500, same); if(r && same()) meter(fen, r); } catch(e){} }, 130); }
+  const same = () => open() && shown?.fen===fen; gt = setTimeout(async () => { try { const r = await search(fen, 1600, same, follow(fen, same)); if(r && same()) meter(fen, r); } catch(e){} }, 60); }
+/* 계산이 깊어지는 동안 막대가 조금씩 따라 움직이게 한다 */
+const follow = (fen, same) => { let t = 0; return r => { const n = performance.now(); if(n-t<220 || !same()) return; t = n; meter(fen, r); }; };
 const num = i => { const a = P.fen.split(" "), n = (+a[5] || 1), b = a[1]==="b" ? 1 : 0, k = i+b; return k%2 ? (i===0 ? `${n+(k>>1)}...` : "") : `${n+(k>>1)}.`; };
-function panel(msg){ const el = $("#pp"), nav = state==="done"; if(state!=="explain" && state!=="try") el.classList.remove("fix"); navOn(nav); $("#pPrev").disabled = !nav || !ply; $("#pNext").disabled = !nav || ply>=P.steps.length; $("#pCnt").textContent = nav ? `${ply} / ${P.steps.length}` : "";
-  if(state==="explain" || state==="try") return; if(state==="load"){ el.innerHTML = `<div class="say">${msg}</div>`; return; }
+function panel(msg){ const el = $("#pp"), nav = state==="done"; if(state!=="explain" && state!=="try" && state!=="hist") el.classList.remove("fix"); navOn(nav || state==="play" && !!P?.pre); $("#pPrev").disabled = P?.pre ? !nav && state!=="play" : !nav || !ply; $("#pNext").disabled = !nav || ply>=P.steps.length; $("#pCnt").textContent = nav ? `${ply} / ${P.steps.length}` : "";
+  if(state==="explain" || state==="try" || state==="hist") return; if(state==="load"){ el.innerHTML = `<div class="say">${msg}</div>`; return; }
   if(state==="fail"){ el.innerHTML = '<div class="turn">퍼즐을 불러오지 못했어요</div><div class="say">인터넷 연결을 확인하고 다시 눌러 주세요.</div><div class="foot"><button class="on" id="aRetry">다시 불러오기</button></div>'; bind(); return; }
   if(state==="none"){ el.innerHTML = '<div class="turn">이 난이도에는 없는 주제예요</div><div class="say">난이도나 주제를 바꿔 보세요.</div>'; return; }
   el.dataset.id = P.id; 
@@ -80,34 +83,54 @@ const ib = (id, ic, t) => `<button class="ib gh" id="${id}" aria-label="${t}" ti
 const steps = (a, c, b, t) => `<span class="stp"><button class="ib" id="${a}" aria-label="이전 ${t}">${IC.prev}</button><span class="cnt" id="${c}"></span><button class="ib" id="${b}" aria-label="다음 ${t}">${IC.next}</button></span>`;
 /* 자세한 해설 */
 const navOn = v => { for(const id of ["#pPrev", "#pCnt", "#pNext"]) $(id).style.visibility = v ? "" : "hidden"; };
-function explain(at){ ++token; state = "explain"; T = null; navOn(false); const el = $("#pp"); el.classList.add("fix");
+function explain(at){ ++token; state = "explain"; T = H = null; navOn(false); const el = $("#pp"); el.classList.add("fix");
   el.innerHTML = `<div class="turn">해설${rateOf()}${ib("xAgain", "again", "이 장면 다시 보기")}${ib("xCopy", "copy", "질문할 내용 복사")}${ib("xBack", "close", "해설 닫기")}</div><div class="xt" id="xt"></div><div class="foot">${steps("xPrev", "xCnt", "xFwd", "문단")}<button class="on" id="xNext">다음 퍼즐</button></div>`;
-  X = explainer($("#xt"), P, view, (i, n) => { $("#xCnt").textContent = `${i+1} / ${n}`; $("#xPrev").disabled = !i; $("#xFwd").disabled = i===n-1; });
-  $("#xPrev").onclick = () => X.prev(); $("#xFwd").onclick = () => X.next(); $("#xNext").onclick = () => load(); $("#xAgain").onclick = () => X.again(); $("#xCopy").onclick = e => copy(e.currentTarget, ask()); $("#xBack").onclick = () => { X.stop(); X = null; toDone(P.steps.length); };
+  X = explainer($("#xt"), P, view, (i, n) => { $("#xCnt").textContent = `${i+1} / ${n}`; $("#xPrev").disabled = !i && !P.pre; $("#xFwd").disabled = i===n-1; });
+  $("#xPrev").onclick = back; $("#xFwd").onclick = () => X.next(); $("#xNext").onclick = () => load(); $("#xAgain").onclick = () => X.again(); $("#xCopy").onclick = e => copy(e.currentTarget, ask()); $("#xBack").onclick = () => { X.stop(); X = null; toDone(P.steps.length); };
   at==null ? X.play(0) : X.rest(at); }
-function toDone(n){ state = "done"; T = null; ply = n; paint(); panel(); }
+function toDone(n){ state = "done"; T = H = null; ply = n; paint(); panel(); }
+
+/* ---------- 시작 이전: 퍼즐이 나온 실제 게임의 수를 리체스에서 가져와 거꾸로 넘겨 본다 ---------- */
+const scenes = P => [{fen:P.pre.fen}, {fen:P.fen, last:P.lm, cap:P.cap, before:P.pre.fen, mv:new Chess(P.pre.fen).move(uci(P.pre.uci))}];
+async function pull(p){ if(p.hist || p.pulling) return; p.pulling = true; p.fail = false;
+  try { const r = await fetch("https://lichess.org/api/puzzle/"+p.id, {signal:AbortSignal.timeout?.(12000)}); if(!r.ok) throw 0; const j = await r.json(), c = new Chess(), L = [{fen:c.fen()}];
+    for(const san of j.game.pgn.trim().split(/\s+/)){ const before = c.fen(), m = c.move(san); if(!m) throw 0; L.push({fen:c.fen(), last:[m.from, m.to], cap:m.captured, before, mv:m}); if(c.fen().split(" ").slice(0, 2).join()===p.fen.split(" ").slice(0, 2).join() && L.length>j.puzzle.initialPly-1) break; }
+    if(L[L.length-1].fen.split(" ")[0]!==p.fen.split(" ")[0]) throw 0; p.hist = L; }
+  catch(e){ p.fail = true; } p.pulling = false; if(P===p && state==="hist") drawHist(); }
+/* k: 지금 보던 장면에서 몇 수 전인가 */
+const road = () => [...(P.hist || scenes(P)), ...(H.from==="play" ? P.steps.slice(0, idx).map(s => ({fen:s.fen, last:[s.from, s.to], cap:s.captured, before:s.before, mv:s})) : [])];
+function past(k){ if(!P?.pre) return; if(!H){ H = {from: state==="explain" ? "x" : state, x:X?.at(), k:0}; X?.stop(); X = null; ++token; state = "hist"; pull(P); }
+  const L = road(), up = k<H.k; if(k<=0) return leave(); if(k>=L.length){ if(P.fail) pull(P); drawHist(); return; } H.k = k; if(up) moveSound(L[L.length-1-k].mv?.san || ""); drawHist(); }
+function leave(){ const h = H; H = null; ++token; if(h.from==="x") explain(h.x); else if(h.from==="done") toDone(0); else { state = "play"; paint(); panel(); } }
+function drawHist(){ const L = road(), i = L.length-1-H.k, s = L[i], el = $("#pp"), full = !!P.hist; navOn(false); el.classList.add("fix");
+  const no = k => { const a = L[k-1].fen.split(" "); return a[1]==="w" ? `${a[5]}.` : k===1 ? `${a[5]}...` : ""; };
+  el.innerHTML = `<div class="turn">시작 이전<span class="rate">${H.k}수 전</span></div><div class="say">${s.mv ? `<b>${side(s.mv.color)} ${esc(s.mv.san)}</b> ${rich(tell(s.before, {from:s.mv.from, to:s.mv.to, promotion:s.mv.promotion}, L[i-1]?.mv))}` : full ? "게임을 시작하는 자리예요." : "상대가 마지막 수를 두기 전이에요."}</div><div class="tx mvs hs">${full ? L.slice(1).map((m, k) => `<span data-k="${L.length-2-k}" class="${k+1===i ? "cur" : ""}">${no(k+1)}${esc(m.mv.san)}</span>`).join(" ") : `<p class="sc">${P.pulling ? "앞의 수를 불러오는 중이에요…" : "이 앞의 수는 불러오지 못했어요. ◀를 누르면 다시 해 볼게요."}</p>`}</div><div class="foot">${steps("hPrev", "hCnt", "hFwd", "수")}<button class="on" id="hBack">${H.from==="x" ? "해설로 돌아가기" : H.from==="done" ? "정답으로 돌아가기" : "퍼즐로 돌아가기"}</button></div>`;
+  $("#hCnt").textContent = `${i} / ${L.length-1}`; if(!full) $("#hCnt").textContent = ""; $("#hPrev").disabled = !i && (full || P.pulling); $("#hPrev").onclick = back; $("#hFwd").onclick = fwd; $("#hBack").onclick = leave;
+  el.querySelectorAll(".hs span").forEach(e => { e.onclick = () => past(+e.dataset.k); }); const box = el.querySelector(".hs"), cur = box.querySelector(".cur"); if(cur) box.scrollTop = cur.offsetTop-box.offsetTop-box.clientHeight/2; view(s); }
+const back = () => state==="hist" ? past(H.k+1) : state==="try" ? step(T.n-1) : state==="play" ? past(1) : X ? (X.at() ? X.prev() : past(1)) : state==="done" ? (ply ? go(ply-1) : past(1)) : 0;
+const fwd = () => state==="hist" ? past(H.k-1) : state==="try" ? step(T.n+1) : X ? X.next() : go(ply+1);
 
 /* ---------- 직접 둬 보기 ---------- */
 async function tried(from, to){ const my = ++token, s = shown, was = state; X?.stop(); let pr; if(needsPromo(new Chess(s.fen), from, to)){ pr = await askPromo(B.el, new Chess(s.fen).turn()); if(my!==token) return; }
   const c = new Chess(s.fen), m = c.move({from, to, promotion:pr || "q"}); if(!m) return view(s);
-  if(was!=="try"){ T = {base:s, x: was==="explain" ? X.at() : null, ply, L:[], n:0}; X = null; state = "try"; }
+  if(was!=="try"){ T = {base:s, x: was==="explain" ? X.at() : null, h: was==="hist", ply, L:[], n:0}; X = null; state = "try"; }
   put(m, s.fen, c.fen()); }
 function put(m, before, fen){ const a = at(); T.L = [...T.L.slice(0, T.n), {san:m.san, mv:m, before, fen, prior:a.cap && {to:a.last[1], t:a.cap}}]; moveSound(m.san); step(T.L.length); }
 const at = () => T.n ? {fen:T.L[T.n-1].fen, last:[T.L[T.n-1].mv.from, T.L[T.n-1].mv.to], cap:T.L[T.n-1].mv.captured} : T.base;
 function step(n){ if(state!=="try" || n<0 || n>T.L.length) return; T.n = n; const W = T.L[n-1]; drawTry(); view(at(), W?.say?.reply ? [red(W.say.reply)] : []); if(W && !W.say) think(W); }
 const red = u => ({orig:u.slice(0,2), dest:u.slice(2,4), brush:"red"});
-async function think(W){ if(W.busy) return; W.busy = true; const live = () => state==="try" && T.L[T.n-1]===W; let b, r; try { const over = new Chess(W.fen).game_over(); b = await search(W.before, 700); r = over ? null : await search(W.fen, 900); W.say = judge(W, b, r); } catch(e){ W.say = {t:["엔진을 불러오지 못했어요."]}; }
+async function think(W){ if(W.busy) return; W.busy = true; const live = () => state==="try" && T.L[T.n-1]===W; let b, r; try { const over = new Chess(W.fen).game_over(); b = await search(W.before, 700); const on = follow(W.fen, () => open() && shown?.fen===W.fen); r = over ? null : await search(W.fen, 1200, null, on); W.say = judge(W, b, r); } catch(e){ W.say = {t:["엔진을 불러오지 못했어요."]}; }
   W.busy = false; if(live()){ drawTry(); view(at(), W.say.reply ? [red(W.say.reply)] : []); } }
-function drawTry(){ const el = $("#pp"), W = T.L[T.n-1], R = W?.say?.reply, back = T.x!=null ? "해설로 돌아가기" : "정답으로 돌아가기"; navOn(false); el.classList.add("fix");
+function drawTry(){ const el = $("#pp"), W = T.L[T.n-1], R = W?.say?.reply, back = T.h ? "보던 장면으로" : T.x!=null ? "해설로 돌아가기" : "정답으로 돌아가기"; navOn(false); el.classList.add("fix");
   el.innerHTML = `<div class="turn">직접 둬 보기<span class="rate"></span>${ib("tCopy", "copy", "질문할 내용 복사")}</div><div class="mvs">${T.L.map((m, i) => `<span data-n="${i+1}" class="${T.n===i+1 ? "cur" : ""}">${side(m.mv.color)} ${esc(m.san)}</span>`).join(" ")}</div><div class="tx" aria-live="polite">${!W ? "<p>여기서부터 둬 봤어요. 다른 수를 둬 보거나 화살표로 넘겨 보세요.</p>" : W.say ? W.say.t.map(t => `<p>${rich(t)}</p>`).join("")+(W.say.score ? `<p class="sc">${W.say.score}</p>` : "") : '<p class="sc">엔진이 살펴보는 중이에요…</p>'}</div><div class="foot">${steps("tPrev", "tCnt", "tFwd", "수")}${R ? '<button id="tRep">상대 수 두기</button>' : ""}<button class="on" id="tBack">${back}</button></div>`;
   $("#tCnt").textContent = `${T.n} / ${T.L.length}`; $("#tPrev").disabled = !T.n; $("#tFwd").disabled = T.n===T.L.length; $("#tPrev").onclick = () => step(T.n-1); $("#tFwd").onclick = () => step(T.n+1); $("#tCopy").onclick = e => copy(e.currentTarget, ask());
   el.querySelectorAll(".mvs span").forEach(e => { e.onclick = () => step(+e.dataset.n); });
   if(R) $("#tRep").onclick = () => { const c = new Chess(W.fen), m = c.move(uci(R)); if(m) put(m, W.fen, c.fen()); };
-  $("#tBack").onclick = () => { ++token; if(T.x!=null) explain(T.x); else toDone(T.ply); }; }
+  $("#tBack").onclick = () => { ++token; if(T.h){ T = null; state = "hist"; drawHist(); } else if(T.x!=null) explain(T.x); else toDone(T.ply); }; }
 function go(n){ n = Math.max(0, Math.min(P.steps.length, n)); if(state!=="done" || n===ply) return; const f = n===ply+1; ply = n; if(f) moveSound(P.steps[n-1].san); paint(); panel(); }
 
 /* ---------- 두기 ---------- */
-async function moved(from, to){ if(open()) return tried(from, to); const my = token, want = P.steps[idx]; if(state!=="play") return paint(); let pr; if(needsPromo(g, from, to)){ pr = await askPromo(B.el, P.me); if(my!==token) return; }
+async function moved(from, to){ if(free()) return tried(from, to); const my = token, want = P.steps[idx]; if(state!=="play") return paint(); let pr; if(needsPromo(g, from, to)){ pr = await askPromo(B.el, P.me); if(my!==token) return; }
   const c = new Chess(g.fen()), m = c.move({from, to, promotion:pr || "q"}); if(!m) return paint(); moveSound(m.san);
   const same = from===want.from && to===want.to && (!want.promotion || want.promotion===pr), mate = c.in_checkmate();
   hint = 0; why = ""; wrong = null;
@@ -133,6 +156,6 @@ export function openPuzzle(h = ""){ const id = h.startsWith("p-") ? h.slice(2) :
   { const d = document.createElement("div"); d.id = "pbar"; d.className = "bar"; d.setAttribute("role", "img"); d.innerHTML = "<i></i>"; $("#pbd").append(d); }
   $("#pbd").addEventListener("pointerdown", () => X?.stop(), true);
   B = makeBoard($("#pbd"), {movable:{free:false, showDests:true, events:{after:moved}}});
-  const back = () => state==="try" ? step(T.n-1) : X ? X.prev() : go(ply-1), fwd = () => state==="try" ? step(T.n+1) : X ? X.next() : go(ply+1); $("#pPrev").onclick = back; $("#pNext").onclick = fwd; $("#pFlip").onclick = () => { flipped = !flipped; B.cg.set({orientation:colorOf(flipped ? "b" : "w")}); gauge(); };
+  $("#pPrev").onclick = back; $("#pNext").onclick = fwd; $("#pFlip").onclick = () => { flipped = !flipped; B.cg.set({orientation:colorOf(flipped ? "b" : "w")}); gauge(); };
   document.addEventListener("keydown", e => { if($("#v-puzzle").hidden || /INPUT|SELECT/.test(e.target.tagName)) return; if(e.key==="ArrowRight") fwd(); if(e.key==="ArrowLeft") back(); });
   load(id); }

@@ -1,8 +1,8 @@
 /* 자세한 해설: 글과 판이 같이 움직인다.
    글 속 [구절](표시): @n 그 문단 수순에서 n수 뒤, =a1b2.c3d4 따로 보여 줄 수순, e4 그 칸, e1>h4 노림, e1-h4 지킴
    문단: t 글, m 판에서 둘 수순, k 글 아래에 풀어 줄 용어, d 다 두고 나서 남길 표시(없으면 글 속 표시에서 고른다) */
-import { rich, moveSound } from "./common.js?v=2701020339";
-import { THEME } from "./themes.js?v=2701020339";
+import { rich, moveSound } from "./common.js?v=2701020353";
+import { THEME } from "./themes.js?v=2701020353";
 const uci = u => ({from:u.slice(0,2), to:u.slice(2,4), promotion:u[4] || "q"});
 const walk = (fen, L, last, cap) => { const c = new Chess(fen), o = [{fen, last, cap}]; for(const u of L){ const m = c.move(uci(u)); if(!m) break; o.push({fen:c.fen(), last:[m.from, m.to], san:m.san, cap:m.captured}); } return o; };
 const isMove = k => k[0]==="@" || k[0]==="=";
