@@ -63,9 +63,8 @@ cg-board square.good{background-color:rgba(60,160,70,.55)}
 .promo button{width:19%;aspect-ratio:1;padding:6px;border-radius:12px;background:#fff center/78% no-repeat}
 .rate{margin-left:auto;font-size:14.5px;font-weight:400;color:var(--muted)}
 /* 자세한 해설 */
-.xbar{display:flex;gap:6px;margin:6px 0 4px}.xbar button{flex:1;min-height:28px;padding:0;border:0;background:none}.xbar i{display:block;height:5px;border-radius:3px;background:var(--line);transition:background .2s}.xbar .done i{background:var(--accent)}.xbar button:hover i{background:#8fb48b}
-.xt{max-height:calc(var(--bs,616px) - 200px);min-height:200px;overflow-y:auto;overscroll-behavior:contain;margin:0 -8px}
-.xs{padding:8px;font-size:17.5px;line-height:1.8;color:#8b8377;transition:color .2s}.xs.now{color:#3d372f}
+.xt{max-height:calc(var(--bs,616px) - 200px);overflow-y:auto;overscroll-behavior:contain;margin:6px -8px 0;display:grid}
+.xs{padding:8px;font-size:17.5px;line-height:1.8;color:#3d372f;grid-area:1/1;visibility:hidden}.xs.now{visibility:visible}
 .xs b{font-weight:700}.xs .hv{border-radius:5px;box-decoration-break:clone;-webkit-box-decoration-break:clone;transition:background .15s,color .15s;cursor:default;outline-offset:1px}
 .xs.now .hv{color:#5b462a}.xs .hv:hover{background:#f6ecd8;color:#4d3009;box-shadow:0 0 0 3px #f6ecd8}
 /* 설정 칸 */
@@ -101,5 +100,5 @@ cg-board square.good{background-color:rgba(60,160,70,.55)}
 #open .origin p{margin:0 0 10px;font-size:15px;line-height:1.75}#open .origin b{color:var(--hi)}
 .ring{animation:ring 1.4s ease-in-out infinite}@keyframes ring{50%{stroke-opacity:.35}}
 @media(max-width:1000px){#open .grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}}
-@media(max-width:860px){.xt{max-height:none;min-height:0}.xs:not(.now){display:none}.xs{font-size:17px}.grip{display:none}.play{grid-template-columns:minmax(0,1fr);gap:18px}.w{padding:14px 12px}.top>div{padding:0 12px;gap:10px}.tabs a{padding:12px 11px 9px;font-size:16px}.top h1{font-size:18px}.panel{padding:16px}#open .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#open .explain,.say{font-size:17px}}
+@media(max-width:860px){.xt{max-height:none}.xs{font-size:17px}.grip{display:none}.play{grid-template-columns:minmax(0,1fr);gap:18px}.w{padding:14px 12px}.top>div{padding:0 12px;gap:10px}.tabs a{padding:12px 11px 9px;font-size:16px}.top h1{font-size:18px}.panel{padding:16px}#open .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#open .explain,.say{font-size:17px}}
 @media(prefers-reduced-motion:reduce){.ring{animation:none}}
