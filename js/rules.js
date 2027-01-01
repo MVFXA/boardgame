@@ -1,5 +1,5 @@
 /* 규칙: 판에서 직접 움직여 보기 */
-import { makeBoard, destsOf, colorOf, moveSound, rich, needsPromo, askPromo } from "./common.js?v=2701020645";
+import { makeBoard, destsOf, colorOf, moveSound, rich, needsPromo, askPromo } from "./common.js?v=2701020655";
 const $ = s => document.querySelector(s);
 /* fen: 시작, free: 계속 혼자 움직여 보기(그 칸 기물만), pre: 상대가 먼저 두는 수, goal: 둬 볼 수, done: 둔 다음 설명 */
 const R = [

@@ -1,10 +1,11 @@
 /* 퍼즐: Lichess에서 평가가 좋은 것만 골라 계속 풀기 */
-import { makeBoard, destsOf, colorOf, moveSound, rich, esc, store, needsPromo, askPromo, copy, tell } from "./common.js?v=2701020645";
-import { THEME, PICK, explainThemes } from "./themes.js?v=2701020645";
-import { search, known } from "./engine.js?v=2701020645";
-import { judge, sideOf as side } from "./judge.js?v=2701020645";
-import { IC } from "./icons.js?v=2701020645";
-import { explainer } from "./explain.js?v=2701020645";
+import { makeBoard, destsOf, colorOf, moveSound, rich, esc, store, needsPromo, askPromo, copy, tell } from "./common.js?v=2701020655";
+import { THEME, PICK, explainThemes } from "./themes.js?v=2701020655";
+import { search, known } from "./engine.js?v=2701020655";
+import { judge, plain, sideOf as side } from "./judge.js?v=2701020655";
+import { mini } from "./mini.js?v=2701020655";
+import { IC } from "./icons.js?v=2701020655";
+import { explainer } from "./explain.js?v=2701020655";
 const $ = s => document.querySelector(s);
 const LV = ["보통 (1300~1500)","어려움 (1500~1800)","고수 (1800 위)"];
 let B = null, P = null, g = null, idx = 0, ply = 0, state = "", flipped = false, token = 0, note = "", why = "", hint = 0, wrong = null, X = null, T = null, H = null, shown = null;
@@ -16,11 +17,11 @@ const rateOf = () => `<span class="rate">${P.rating ? `<span class="rn">난이�
 const cache = {};
 async function getJSON(u){ const r = await fetch(u); if(!r.ok) throw new Error(r.status); return r.json(); }
 /* 해설을 써 둔 퍼즐: 고른 난이도와 주제에 안 푼 것이 있으면 먼저 낸다 */
-const explained = async () => cache.x = cache.x || await getJSON("chess/data/explain.json?v=2701020645").catch(() => []);
+const explained = async () => cache.x = cache.x || await getJSON("chess/data/explain.json?v=2701020655").catch(() => []);
 const copyOf = p => ({...p, lm:p.pre && [p.pre.uci.slice(0,2), p.pre.uci.slice(2,4)]});
 async function fromPool(id){ const E = await explained(); if(id){ const p = E.find(x => x.id===id); if(p) return copyOf(p); }
   { const l = store.get("level", 0), t = store.get("th", ""), s = new Set(store.get("solved", {})[l] || []), A = E.filter(x => x.lv===l && !s.has(x.id) && (!t || x.themes.includes(t))), R = A.filter(x => x.rating), L = R.length ? R : A; if(L.length) return copyOf(L[Math.floor(Math.random()*L.length)]); }
-  const lv = store.get("level", 0), th = store.get("th", ""), k = "pool"+lv; if(!cache[k]) cache[k] = await getJSON(`chess/data/p${lv}.json?v=2701020645`);
+  const lv = store.get("level", 0), th = store.get("th", ""), k = "pool"+lv; if(!cache[k]) cache[k] = await getJSON(`chess/data/p${lv}.json?v=2701020655`);
   const seen = store.get("solved", {}), S = new Set(seen[lv] || []); let L = cache[k].filter(x => !th || x[4].split(" ").includes(th)), N = L.filter(x => !S.has(x[0]));
   if(!L.length) return null;
   if(!N.length){ seen[lv] = (seen[lv] || []).filter(id => !L.some(x => x[0]===id)); store.set("solved", seen); N = L; }
@@ -129,12 +130,20 @@ function step(n){ if(state!=="try" || n<0 || n>T.L.length) return; T.n = n; cons
 const red = u => ({orig:u.slice(0,2), dest:u.slice(2,4), brush:"red"});
 async function think(W){ if(W.busy) return; W.busy = true; const live = () => state==="try" && T.L[T.n-1]===W; let b, r; try { const over = new Chess(W.fen).game_over(); b = await search(W.before, 700); const on = follow(W.fen, () => open() && shown?.fen===W.fen); r = over ? null : await search(W.fen, 1200, null, on); W.say = judge(W, b, r); } catch(e){ W.say = {t:["엔진을 불러오지 못했어요."]}; }
   W.busy = false; if(live()){ drawTry(); view(at(), W.say.reply ? [red(W.say.reply)] : []); } }
-function drawTry(){ const el = $("#pp"), W = T.L[T.n-1], R = W?.say?.reply, back = T.h ? "보던 장면으로" : T.x!=null ? "해설로 돌아가기" : "정답으로 돌아가기"; el.classList.add("fix");
-  el.innerHTML = `<div class="turn">직접 둬 보기${pill()}<span class="rate"></span>${flip()}${ib("tCopy", "copy", "질문할 내용 복사")}</div><div class="tx" aria-live="polite">${!W ? "<p>여기서부터 둬 봤어요. 다른 수를 둬 보거나 화살표로 넘겨 보세요.</p>" : W.say ? W.say.t.map(t => `<p>${rich(t)}</p>`).join("")+(W.say.score ? `<p class="sc">${W.say.score}</p>` : "") : '<p class="sc">엔진이 살펴보는 중이에요…</p>'}</div>${lane("<em>직접 둔 수</em> "+T.L.map((m, i) => `<span data-n="${i+1}" class="${T.n===i+1 ? "cur" : ""}">${side(m.mv.color)} ${esc(m.san)}</span>`).join(" "))}<div class="foot">${steps("tPrev", "tCnt", "tFwd", "수")}${R ? '<button id="tRep">상대 수 두기</button>' : ""}<button class="on" id="tBack">${back}</button></div>`;
+function drawTry(){ mini.hide(); const el = $("#pp"), W = T.L[T.n-1], R = W?.say?.reply, back = T.h ? "보던 장면으로" : T.x!=null ? "해설로 돌아가기" : "정답으로 돌아가기"; el.classList.add("fix");
+  el.innerHTML = `<div class="turn">직접 둬 보기${pill()}<span class="rate"></span><button class="on" id="tBack">${back}</button></div><div class="tx" aria-live="polite">${!W ? "<p>여기서부터 둬 봤어요. 다른 수를 둬 보거나 화살표로 넘겨 보세요.</p>" : W.say ? W.say.t.map(t => `<p>${moves(t)}</p>`).join("")+(W.say.score ? `<p class="sc">${W.say.score}</p>` : "") : '<p class="sc">엔진이 살펴보는 중이에요…</p>'}</div>${lane("<em>직접 둔 수</em> "+T.L.map((m, i) => `<span data-n="${i+1}" class="${T.n===i+1 ? "cur" : ""}">${side(m.mv.color)} ${esc(m.san)}</span>`).join(" "))}<div class="foot">${steps("tPrev", "tCnt", "tFwd", "수")}${R ? '<button id="tRep">상대 수 두기</button>' : ""}${flip()}${ib("tCopy", "copy", "질문할 내용 복사")}</div>`; if(W?.say?.line) link(el.querySelector(".tx"), W);
   $("#tCnt").textContent = `${T.n} / ${T.L.length}`; $("#tPrev").disabled = !T.n; $("#tFwd").disabled = T.n===T.L.length; $("#tPrev").onclick = () => step(T.n-1); $("#tFwd").onclick = () => step(T.n+1); $("#tCopy").onclick = e => copy(e.currentTarget, ask());
   el.querySelectorAll(".mvs span").forEach(e => { e.onclick = () => step(+e.dataset.n); });
   if(R) $("#tRep").onclick = () => { const c = new Chess(W.fen), m = c.move(uci(R)); if(m) put(m, W.fen, c.fen()); };
   $("#tBack").onclick = () => { ++token; if(T.h){ T = null; state = "hist"; drawHist(); } else if(T.x!=null) explain(T.x); else toDone(T.ply); }; }
+/* 설명 속의 수: 올리면 작은 판에 그 수까지 둔 장면이 뜨고, 누르면 큰 판에 거기까지 둔다 */
+const moves = t => rich(t).replace(/\[([^\]]+)\]\(([rb])(\d+)\)/g, '<span class="hv mv" tabindex="0" role="button" data-l="$2" data-i="$3">$1</span>');
+function link(tx, W){ const play = a => { const k = a.dataset.l, c = new Chess(k==="r" ? W.fen : W.before), L = []; let p = k==="r" ? {to:W.mv.to, t:W.mv.captured} : W.prior; for(const u of W.say.line[k].slice(0, +a.dataset.i+1)){ const before = c.fen(), m = c.move(uci(u)); if(!m) break; L.push({san:m.san, mv:m, before, fen:c.fen(), prior:p?.t ? p : null}); p = {to:m.to, t:m.captured}; } return L; };
+  const show = a => { const L = play(a), z = L[L.length-1]; if(z) mini.show(a, {fen:z.fen, last:[z.mv.from, z.mv.to], side:colorOf(flipped ? "b" : "w"), text:`${a.dataset.l==="b" ? W.san+" 대신 " : ""}${side(z.mv.color)} ${z.san} 둔 장면`}); }; let t = 0;
+  tx.onpointermove = e => { if(e.pointerType!=="mouse") return; const a = e.target.closest(".mv"); if(a===mini.on && a) return clearTimeout(t); clearTimeout(t); if(a) show(a); else t = setTimeout(() => mini.hide(), 140); };
+  tx.onpointerleave = e => { if(e.pointerType==="mouse"){ clearTimeout(t); mini.hide(); } };
+  tx.onfocusin = e => { if(e.target.matches(".mv:focus-visible")) show(e.target); }; tx.onfocusout = () => mini.hide(); tx.onkeydown = e => { if(e.key==="Enter" && e.target.matches(".mv")) e.target.click(); };
+  tx.onclick = e => { const a = e.target.closest(".mv"); if(!a) return; if(matchMedia("(hover:none)").matches && mini.on!==a) return show(a); const L = play(a); if(!L.length) return; clearTimeout(t); mini.hide(); T.L = [...T.L.slice(0, a.dataset.l==="r" ? T.n : T.n-1), ...L]; moveSound(L[L.length-1].san); step(T.L.length); }; }
 function go(n){ n = Math.max(0, Math.min(P.steps.length, n)); if(state!=="done" || n===ply) return; const f = n===ply+1; ply = n; if(f) moveSound(P.steps[n-1].san); paint(); panel(); }
 
 /* ---------- 두기 ---------- */
@@ -151,7 +160,7 @@ function finish(shown){ P.shown = shown; state = "done"; ply = P.steps.length; h
 function reveal(){ ++token; B.el.querySelector(".promo")?.remove(); const from = idx; P.shown = true; state = "done"; ply = from; hint = 0; wrong = null; why = note = ""; markSeen(); if(P.x) return explain(); paint(); panel(); }
 
 /* 틀린 수를 엔진으로 받아 보기 */
-async function explainWrong(){ const my = token, W = wrong; if(!W) return; why = "엔진이 살펴보는 중이에요…"; panel(); let j; try { const b = await search(W.before, 800), r = new Chess(W.fen).game_over() ? null : await search(W.fen, 1200); j = judge(W, b, r, true); } catch(e){ j = {t:["엔진을 불러오지 못했어요."]}; }
+async function explainWrong(){ const my = token, W = wrong; if(!W) return; why = "엔진이 살펴보는 중이에요…"; panel(); let j; try { const b = await search(W.before, 800), r = new Chess(W.fen).game_over() ? null : await search(W.fen, 1200); j = judge(W, b, r, true); j.t = j.t.map(plain); } catch(e){ j = {t:["엔진을 불러오지 못했어요."]}; }
   if(my!==token || wrong!==W) return; W.reply = j.reply; why = j.t.map(t => `<p>${rich(t)}</p>`).join(""); paint(); panel(); }
 
 /* ---------- 설정 창의 난이도·주제 ---------- */
