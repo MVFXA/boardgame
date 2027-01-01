@@ -67,7 +67,7 @@ cg-board square.good{background-color:rgba(60,160,70,.55)}
 .evp{font-size:14.5px;font-weight:600;line-height:1;padding:6px 9px;border-radius:7px;margin-left:8px;white-space:nowrap;font-variant-numeric:tabular-nums;background:var(--soft);color:var(--muted);box-shadow:inset 0 0 0 1px var(--line)}#pp .turn{white-space:nowrap}.evp:empty{visibility:hidden}.evp.w{background:#fff;color:var(--text);box-shadow:inset 0 0 0 1px #c9c0b0}.evp.b{background:#45403a;color:#fff;box-shadow:none}
 .ml{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);flex:none}.ml .mvs em{font-style:normal;font-size:14px;color:var(--muted);margin:0 6px}.ml .mvs{margin:0 -6px;line-height:2;font-size:16px;max-height:9.2em;min-height:2em;overflow-y:auto}.ml+.foot{margin-top:0}
 /* 방금 둔 수: 글의 그 구절과 아래 수순의 그 수에 같은 연한 배경 */
-.xs .sg{border-radius:6px;padding:3px 0;box-decoration-break:clone;-webkit-box-decoration-break:clone;transition:background .2s}.xs .sg.on{background:#f5ecd9;box-shadow:-4px 0 #f5ecd9,4px 0 #f5ecd9}
+.xs .sg,.xs .sp{border-radius:6px;padding:3px 0;box-decoration-break:clone;-webkit-box-decoration-break:clone;transition:background .2s}.xs .sg.on,.xs .sp.on{background:#f5ecd9;box-shadow:-4px 0 #f5ecd9,4px 0 #f5ecd9}
 .ml.lit .mvs span.cur{background:#f5ecd9;color:var(--text)}
 .ml .mll{font-size:14px;color:var(--muted)}.ml.big{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;margin-top:8px}.ml.big .mvs{flex:1;max-height:none;min-height:0}.ml .sc{margin:6px;font-size:15px;color:var(--muted)}
 .tx{margin-top:10px;font-size:17.5px;line-height:1.8;overflow-y:auto;flex:0 1 auto;min-height:11.5em}.tx p{margin:0 0 12px}.tx b{color:var(--hi)}.tx .sc{font-size:14.5px;color:var(--muted);font-variant-numeric:tabular-nums}.hs{line-height:2.1;font-size:16px;position:relative}.why p{margin:0}.why p+p{margin-top:8px}
@@ -82,7 +82,7 @@ cg-board square.good{background-color:rgba(60,160,70,.55)}
 .xt{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:8px -8px 0;display:grid;align-content:start}
 .xs{padding:8px;font-size:19px;line-height:1.85;color:#3d372f;grid-area:1/1;visibility:hidden}.xs.now{visibility:visible}.xs p{margin:0}.xs p+p{margin-top:12px}
 .xs b{font-weight:inherit}.xs .hv{transition:color .15s;cursor:default}
-.xs .hv{color:#38733a}.xs .sg.on .hv{-webkit-text-stroke:.7px currentColor}.xs .hv:hover,.xs .hv:focus-visible{color:#123f18;outline:none}
+.xs .hv{color:#38733a}.xs .sp.on{box-shadow:none;border-radius:0}.xs .sg.bo .hv{-webkit-text-stroke:.7px currentColor}.xs .hv:hover,.xs .hv:focus-visible{color:#123f18;outline:none}
 .gw{color:var(--hi)}.hv .gw{color:inherit}
 #gw{position:fixed;left:0;top:0;z-index:40;max-width:min(300px,calc(100vw - 16px));width:max-content;padding:10px 13px;border-radius:9px;background:#fff;border:1px solid var(--line);box-shadow:0 4px 14px rgba(60,45,20,.13);font-size:15px;line-height:1.65;color:var(--text);pointer-events:none;visibility:hidden;opacity:0;transition:opacity .12s}#gw.on{visibility:visible;opacity:1}
 /* 다른 길 고르기: 같은 자리에서 돌아가기 단추로 바뀐다 */
