@@ -1,9 +1,9 @@
 /* 게임마다 고르는 판과 기물. 고른 것은 이 브라우저에 저장된다 */
-import { store } from "./common.js?v=2701021951";
+import { store } from "./common.js?v=2701022008";
 const WOOD = [["pale","밝은 나무","#4b3c1e","#bd9f62","#8d7340"],["kaya","비자나무","#4a3314","#b98a3c","#8a6224"],["warm","주황빛 나무","#43260a","#b9762e","#875019"],["oak","짙은 참나무","#2a1a0a","#77522a","#50351a"]].map(([id, n, ln, s1, s2]) => ({id, n, ln, s1, s2, img:`boards/${id}.jpg`}));
 const CB = [["brown","갈색","","#f0d9b5","#b58863"],["maple","단풍나무","maple.jpg","#e0be92","#b46f3c"],["maple2","붉은 단풍나무","maple2.jpg","#dec197","#a77255"],["wood","나무","wood.jpg","#d7a15b","#9a5823"],["wood4","짙은 나무","wood4.jpg","#c09e69","#865b36"],["green","초록","green.png","#ffffdd","#86a666"],["walnut","호두나무","walnut.jpg","#dfbb8a","#8f5c3b"],["mahogany","마호가니","mahogany.jpg","#d8ae7c","#7b3b29"]].map(([id, n, f, lt, dk]) => ({id, n, lt, dk, img:f && "chess/boards/"+f}));
 const list = L => L.map(([id, n]) => ({id, n}));
-export const LOOKS = { chess:{board:CB, piece:list([["cburnett","기본"],["merida","메리다"],["cardinal","카디널"],["celtic","켈틱"],["box","흑단"],["walnut","호두나무"],["rose","장미목"],["ivory","흑백 나무"]])},
+export const LOOKS = { chess:{board:CB, piece:list([["cburnett","기본"],["merida","메리다"],["cardinal","카디널"]])},
   go:{board:WOOD, piece:list([["soft","기본"],["shell","조개·오석"],["glass","유리"],["flat","납작한 돌"]]), sound:list([["soft","부드럽게"],["faint","은은하게"]])}, janggi:{board:WOOD, piece:list([["ka","한자"],["han","한글"],["wood","나무 한자"],["flat","납작한 한자"]])} };
 export const look = (g, k) => { const L = LOOKS[g][k], id = store.get("look", {})[g+"-"+k]; return L.find(x => x.id===id) || L[0]; };
 export function pick(g, k, id){ store.set("look", {...store.get("look", {}), [g+"-"+k]:id}); if(g==="chess") chess(); dispatchEvent(new CustomEvent("look", {detail:g})); }

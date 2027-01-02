@@ -21,7 +21,5 @@
 | 체스 판 호두나무, 마호가니 (`chess/boards/walnut.jpg`, `mahogany.jpg`) | 직접 만듦. 나뭇결은 [ambientCG](https://ambientcg.com) Wood026, Wood095 | 나뭇결은 CC0 1.0 |
 | 체스 기물 메리다 | Armando Hernandez Marroquin | GPLv2+ |
 | 체스 기물 카디널 | sadsnake1 | CC BY-NC-SA 4.0 |
-| 체스 기물 켈틱 | [Maurizio Monge](https://github.com/maurimo/chess-art) | MIT. 푸른색을 빼고 흑백으로 바꿨습니다 |
-| 체스 기물 흑단, 호두나무, 장미목, 흑백 나무 | 직접 모델링하고 렌더링함. 나이트 머리는 [A Beautiful Game](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/ABeautifulGame) (ASWF, Ed Mackey), 나뭇결은 [ambientCG](https://ambientcg.com) | 나이트는 CC BY 4.0(받침과 재질을 바꿈), 나뭇결은 CC0 1.0 |
 
 나머지 코드와 글은 GPL-3.0-or-later로 공개합니다.
