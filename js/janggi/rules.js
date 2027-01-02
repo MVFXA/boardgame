@@ -1,12 +1,12 @@
 /* 장기 규칙: 기물을 직접 움직여 보기 */
-import { rich, moveSound } from "../common.js?v=2701020923";
-import { makeJanggi, pic } from "./board.js?v=2701020923";
-import { parse, legal, reach, move, split, king, checkers } from "./logic.js?v=2701020923";
+import { rich, moveSound } from "../common.js?v=2701020935";
+import { makeJanggi, pic } from "./board.js?v=2701020935";
+import { parse, legal, reach, move, split, king, checkers } from "./logic.js?v=2701020935";
 const $ = s => document.querySelector(s), NEW = "rnba1abnr/4k4/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/4K4/RNBA1ABNR";
 /* f: 배치, solo: 초 기물만 마음대로 움직여 보기, duel: 번갈아 두기, goal: 둬 볼 수(all이면 어떤 수든), done: 둔 다음 글 */
 const R = [
  ["처음 배치", [
- {n:"시작하기", f:NEW, duel:true, t:"파란색이 **초**, 빨간색이 **한**이에요. 초가 먼저 두고, 그다음부터 한 수씩 번갈아 둬요. 기물은 칸 안이 아니라 **줄이 만나는 자리**에 놓아요. 상대 기물이 있는 자리로 가면 그 기물을 잡아요. 번갈아 움직여 보세요."},
+ {n:"시작하기", f:NEW, duel:true, t:"초록색이 **초**, 빨간색이 **한**이에요. 초가 먼저 두고, 그다음부터 한 수씩 번갈아 둬요. 기물은 칸 안이 아니라 **줄이 만나는 자리**에 놓아요. 상대 기물이 있는 자리로 가면 그 기물을 잡아요. 번갈아 움직여 보세요."},
  {n:"상차림", f:NEW, m:["b1","c1","g1","h1"], t:"**마와 상의 자리**는 시작하기 전에 서로 바꿀 수 있어요. 왼쪽과 오른쪽에서 따로 정하니까 모두 네 가지예요. 나머지 기물의 자리는 늘 같아요."}]],
  ["기물 움직임", [
  {n:"궁", p:"K", f:"9/9/9/9/9/9/9/9/4K4/9", solo:true, sel:"e2", t:"대각선이 그려진 3×3 자리를 **궁성**이라고 해요. 궁은 궁성 안에서 선을 따라 한 칸씩 움직여요. 대각선으로는 **선이 그려진 곳에서만** 갈 수 있어요."},

@@ -1,8 +1,8 @@
 /* 장기판 그리기와 기물 옮기기. 초가 아래쪽 */
-import { at, xy, isCho, nameOf, king, checkers, split } from "./logic.js?v=2701020923";
+import { at, xy, isCho, nameOf, king, checkers, split } from "./logic.js?v=2701020935";
 const NS = "http://www.w3.org/2000/svg", M = 88, T = 74, UX = 112.5, UY = 100, W = M*2+900;
 const E = (t, a, p) => { const e = document.createElementNS(NS, t); for(const k in a) e.setAttribute(k, a[k]); p?.append(e); return e; };
-const src = p => `janggi/pieces/${isCho(p) ? "c" : "h"}${p.toUpperCase()}.svg`, px = s => { const [x, y] = xy(s); return [M+x*UX, T+(10-y)*UY]; };
+const src = p => `janggi/pieces/${isCho(p) ? "c" : "h"}${p.toUpperCase()}.svg?v=2701020935`, px = s => { const [x, y] = xy(s); return [M+x*UX, T+(10-y)*UY]; };
 export const pic = src;
 let uid = 0;
 export function makeJanggi(el, onPlay){ const id = "j"+(++uid), svg = E("svg", {class:"gb jb", viewBox:`0 0 ${W} ${W}`}, el);
