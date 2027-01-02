@@ -1,12 +1,12 @@
 /* 판 크기 조절과 설정 칸 */
-import { store } from "./common.js?v=2701022315";
+import { store } from "./common.js?v=2701022332";
 const $ = s => document.querySelector(s), GAP = 34, PAD = 20, SIDE = 330, STEP = 80, MIN = 320, PULL = 18;
 const narrow = matchMedia("(max-width:860px)"), root = document.documentElement, top = $(".top");
 const f8 = n => Math.floor(n/8)*8;
 
 /* ---------- 판 크기 ---------- */
 /* 실사 기물은 머리가 판 위로 조금 나오므로 그만큼 비운다 */
-const vw = () => root.clientWidth, head = () => top.offsetHeight, tall = () => root.classList.contains("tall") && root.dataset.game==="chess" ? 1.045 : 1, up = () => tall()>1 ? Math.max(0, size*.045-12) : 0;
+const vw = () => root.clientWidth, head = () => top.offsetHeight, tall = () => root.classList.contains("tall") && root.dataset.game==="chess" ? 1.045 : root.dataset.game==="janggi" && root.classList.contains("jgt") ? 1.075 : 1, up = () => root.classList.contains("tall") && root.dataset.game==="chess" ? Math.max(0, size*.045-12) : 0;
 const most = () => Math.max(MIN, f8(Math.min(vw() - PAD*2 - GAP - SIDE, (innerHeight - head() - PAD - 12)/tall())));   /* 판 전체가 화면에 들어오는 최대 */
 const fit = () => Math.max(MIN, Math.min(most(), f8((innerHeight - head() - PAD*2)/tall())));                        /* 아래 여백까지 보기 좋은 크기 */
 const wide = s => Math.max(1180, s + GAP + 460 + PAD*2), leftOf = s => Math.max(0, (vw() - wide(s))/2) + PAD;
@@ -39,5 +39,5 @@ function toggle(on){ set.hidden = !on; btn.title = on ? "설정 닫기" : "설�
 btn.onclick = () => toggle(set.hidden);
 document.addEventListener("keydown", e => { if(e.key==="Escape" && !set.hidden){ toggle(false); btn.focus(); } });
 document.addEventListener("pointerdown", e => { if(!set.hidden && e.target.closest(".cg-wrap")) toggle(false); }, true);
-addEventListener("viewchange", () => { if(root.classList.contains("tall")) restore(); place(); }); addEventListener("resize", restore); narrow.addEventListener("change", restore);
+addEventListener("viewchange", () => { if(root.classList.contains("tall") || root.classList.contains("jgt")) restore(); place(); }); addEventListener("resize", restore); narrow.addEventListener("change", restore);
 restore();
