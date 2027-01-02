@@ -1,14 +1,14 @@
-import "./layout.js?v=2701020947";
-import "./looks.js?v=2701020947";
-import "./settings.js?v=2701020947";
-import { store } from "./common.js?v=2701020947";
-import { openRules } from "./rules.js?v=2701020947";
-import { openOpenings } from "./openings.js?v=2701020947";
-import { openPuzzle } from "./puzzle.js?v=2701020947";
-import { openGoRules } from "./go/rules.js?v=2701020947";
-import { openGoPuzzle } from "./go/puzzle.js?v=2701020947";
-import { openJgRules } from "./janggi/rules.js?v=2701020947";
-import { openJgPuzzle } from "./janggi/puzzle.js?v=2701020947";
+import "./layout.js?v=2701021004";
+import "./looks.js?v=2701021004";
+import "./settings.js?v=2701021004";
+import { store } from "./common.js?v=2701021004";
+import { openRules } from "./rules.js?v=2701021004";
+import { openOpenings } from "./openings.js?v=2701021004";
+import { openPuzzle } from "./puzzle.js?v=2701021004";
+import { openGoRules } from "./go/rules.js?v=2701021004";
+import { openGoPuzzle } from "./go/puzzle.js?v=2701021004";
+import { openJgRules } from "./janggi/rules.js?v=2701021004";
+import { openJgPuzzle } from "./janggi/puzzle.js?v=2701021004";
 
 /* 게임마다 탭: [주소, 이름, 화면, 여는 함수] */
 const GAMES = {
@@ -24,5 +24,7 @@ function route(){ const h = location.hash.slice(1), [g, r] = find(h) || find(sto
   document.querySelectorAll(".tabs a").forEach(a => { const on = a.hash==="#"+r[0]; a.classList.toggle("on", on); on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
   menu(false); r[3](h); scrollTo(0, 0); dispatchEvent(new Event("viewchange")); }
 function menu(on){ list.hidden = !on; btn.setAttribute("aria-expanded", on); }
-btn.onclick = e => { e.stopPropagation(); menu(list.hidden); }; document.addEventListener("click", e => { if(!e.target.closest(".gm")) menu(false); }); document.addEventListener("keydown", e => { if(e.key==="Escape") menu(false); });
+/* 마우스는 갖다 대면 열리고 벗어나면 닫힌다. 터치와 키보드는 눌러서 연다 */
+let off = 0, ptr = ""; const gm = btn.parentElement; gm.onpointerenter = e => { if(e.pointerType==="mouse"){ clearTimeout(off); menu(true); } }; gm.onpointerleave = e => { if(e.pointerType==="mouse") off = setTimeout(() => menu(false), 180); };
+btn.onpointerdown = e => { ptr = e.pointerType; }; btn.onclick = e => { e.stopPropagation(); menu(ptr==="mouse" && e.detail ? true : list.hidden); }; document.addEventListener("click", e => { if(!e.target.closest(".gm")) menu(false); }); document.addEventListener("keydown", e => { if(e.key==="Escape") menu(false); });
 addEventListener("hashchange", route); route();

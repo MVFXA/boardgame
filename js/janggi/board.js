@@ -1,6 +1,6 @@
 /* 장기판 그리기와 기물 옮기기. 초가 아래쪽 */
-import { at, xy, isCho, nameOf, king, checkers, split } from "./logic.js?v=2701020947";
-import { E, wood, jgPic } from "../looks.js?v=2701020947";
+import { at, xy, isCho, nameOf, king, checkers, split } from "./logic.js?v=2701021004";
+import { E, wood, jgPic } from "../looks.js?v=2701021004";
 const M = 88, T = 74, UX = 112.5, UY = 100, W = M*2+900;
 const px = s => { const [x, y] = xy(s); return [M+x*UX, T+(10-y)*UY]; };
 let uid = 0;
