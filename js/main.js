@@ -1,14 +1,14 @@
-import "./layout.js?v=2701022146";
-import "./looks.js?v=2701022146";
-import "./settings.js?v=2701022146";
-import { store } from "./common.js?v=2701022146";
-import { openRules } from "./rules.js?v=2701022146";
-import { openOpenings } from "./openings.js?v=2701022146";
-import { openPuzzle } from "./puzzle.js?v=2701022146";
-import { openGoRules } from "./go/rules.js?v=2701022146";
-import { openGoPuzzle } from "./go/puzzle.js?v=2701022146";
-import { openJgRules } from "./janggi/rules.js?v=2701022146";
-import { openJgPuzzle } from "./janggi/puzzle.js?v=2701022146";
+import "./layout.js?v=2701022152";
+import "./looks.js?v=2701022152";
+import "./settings.js?v=2701022152";
+import { store } from "./common.js?v=2701022152";
+import { openRules } from "./rules.js?v=2701022152";
+import { openOpenings } from "./openings.js?v=2701022152";
+import { openPuzzle } from "./puzzle.js?v=2701022152";
+import { openGoRules } from "./go/rules.js?v=2701022152";
+import { openGoPuzzle } from "./go/puzzle.js?v=2701022152";
+import { openJgRules } from "./janggi/rules.js?v=2701022152";
+import { openJgPuzzle } from "./janggi/puzzle.js?v=2701022152";
 
 /* 게임마다 탭: [주소, 이름, 화면, 여는 함수] */
 const GAMES = {

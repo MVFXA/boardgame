@@ -17,13 +17,13 @@
 | 바둑돌 조개·오석 (`go/stones`) | Andreas Tarnowsky, [go-assets](https://github.com/atarnowsky/go-assets) | CC BY-SA 4.0 |
 | 바둑돌 소리 (`go/sound`) | [Sabaki](https://github.com/SabakiHQ/Sabaki), Yichuan Shen | MIT. 크기와 음색을 바꿨습니다 |
 | 장기 소리 (`janggi/sound`) | [TCHESS](https://github.com/sojourners/public-Xiangqi) | GPL-3.0. 뒤쪽 잡음을 잘라 냈습니다 |
-| 체스 판 단풍나무, 붉은 단풍나무, 나무, 짙은 나무, 초록 (`chess/boards`) | Lichess 제작자들, pirouetti ([lila](https://github.com/lichess-org/lila)) | AGPL-3.0-or-later. 크기를 줄였습니다 |
-| 체스 판 호두나무, 마호가니 (`chess/boards/walnut.jpg`, `mahogany.jpg`) | 직접 만듦. 나뭇결은 [ambientCG](https://ambientcg.com) Wood026, Wood095 | 나뭇결은 CC0 1.0 |
+| 체스 판 초록 (`chess/boards/green.png`) | Lichess 제작자들, pirouetti ([lila](https://github.com/lichess-org/lila)) | AGPL-3.0-or-later. 크기를 줄였습니다 |
+| 체스 나무 판 여섯 개 (`chess/boards/*.jpg`) | 직접 만듦. 나뭇결은 [ambientCG](https://ambientcg.com) Wood026, Wood030, Wood060, Wood066, Wood093, Wood094, Wood095, Wood097 | 나뭇결은 CC0 1.0 |
 | 체스 기물 메리다 | Armando Hernandez Marroquin | GPLv2+ |
 | 체스 기물 카디널 | sadsnake1 | CC BY-NC-SA 4.0 |
-| 체스 기물 실사 1 (`poly`) | Polyy.AI, 3D Chess Pieces Pack ([Staunton](https://github.com/youssefmohammed12/Staunton)에서 가져옴) | CC0 1.0. 비율을 바꿔 렌더링했습니다 |
-| 체스 기물 실사 2 (`clarke`) | James Clarke, [Staunton-Pieces](https://github.com/clarkerubber/Staunton-Pieces) | MIT. 비율을 바꿔 렌더링했습니다 |
-| 체스 기물 실사 3 (`ph`) | Riley Queen, [Chess Set](https://polyhaven.com/a/chess_set) (Poly Haven) | CC0 1.0. 비율과 색을 바꿔 렌더링했습니다 |
-| 체스 기물 실사 4 (`bw`) | 직접 만듦. 나이트는 Riley Queen의 Chess Set | 나이트는 CC0 1.0 |
+| 체스 기물 스탤리언 (`poly`) | Polyy.AI, 3D Chess Pieces Pack ([Staunton](https://github.com/youssefmohammed12/Staunton)에서 가져옴) | CC0 1.0. 비율을 바꿔 렌더링했습니다 |
+| 체스 기물 클라크 (`clarke`) | James Clarke, [Staunton-Pieces](https://github.com/clarkerubber/Staunton-Pieces) | MIT. 비율을 바꿔 렌더링했습니다 |
+| 체스 기물 헤이븐 (`ph`) | Riley Queen, [Chess Set](https://polyhaven.com/a/chess_set) (Poly Haven) | CC0 1.0. 비율과 색을 바꿔 렌더링했습니다 |
+| 체스 기물 레갈리아 (`bw`) | 직접 만듦. 나이트는 Riley Queen의 Chess Set | 나이트는 CC0 1.0 |
 
 나머지 코드와 글은 GPL-3.0-or-later로 공개합니다.
