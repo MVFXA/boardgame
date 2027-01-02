@@ -1,6 +1,6 @@
 /* 장기판 그리기와 기물 옮기기. 초가 아래쪽 */
-import { at, xy, isCho, nameOf, king, checkers, split } from "./logic.js?v=2701022308";
-import { E, wood, jgPic, tilted, TILT } from "../looks.js?v=2701022308";
+import { at, xy, isCho, nameOf, king, checkers, split } from "./logic.js?v=2701022314";
+import { E, wood, jgPic, tilted, TILT } from "../looks.js?v=2701022314";
 const M = 88, T = 74, UX = 112.5, UY = 100, W = M*2+900;
 const px = s => { const [x, y] = xy(s); return [M+x*UX, T+(10-y)*UY]; };
 let uid = 0;
@@ -12,7 +12,7 @@ export function makeJanggi(el, onPlay){ const id = "j"+(++uid), svg = E("svg", {
     for(const y of [T, T+7*UY]) line(`M${M+3*UX} ${y}l${2*UX} ${2*UY}m0 ${-2*UY}l${-2*UX} ${2*UY}`);
     for(let i = 0; i<9; i++) E("text", {x:M+i*UX, y:W-10, class:"co"}, base).textContent = "abcdefghi"[i]; for(let i = 1; i<11; i++) E("text", {x:W-18, y:T+(10-i)*UY+9, class:"co"}, base).textContent = i; }; paint();
   addEventListener("look", e => { if(e.detail!=="janggi") return; paint(); S.innerHTML = ""; for(const s in node) node[s] = put(s, cur[s]); order(); if(shown) marked(shown); });
-  const put = (s, p) => { const g = E("g", {"data-k":s+p, class:"pc"}, S), k = p.toLowerCase(), w = k==="k" ? 130 : 111; if(tilted("janggi")){ const z = (k==="k" ? 1.02 : k==="a" || k==="p" ? .7 : .86)*UX; E("image", {href:"janggi/pieces/ivory/sh.webp", x:-z*.9, y:-z*.9, width:z*1.8, height:z*1.8, class:"sh"}, g); E("image", {href:jgPic(p), x:-z*.56, y:-z*.56, width:z*1.12, height:z*1.12}, g); const [x, y] = px(s); g.style.transform = `translate(${x}px,${y}px)`; return g; } E("circle", {cx:3, cy:8, r:k==="k" ? 68 : k==="a" || k==="p" ? 43 : 58, fill:`url(#${id}s)`}, g); E("image", {href:jgPic(p), x:-w/2, y:-w/2+3, width:w, height:w}, g); const [x, y] = px(s); g.style.transform = `translate(${x}px,${y}px)`; return g; };
+  const put = (s, p) => { const g = E("g", {"data-k":s+p, class:"pc"}, S), k = p.toLowerCase(), w = k==="k" ? 130 : 111; if(tilted("janggi")){ const z = (k==="k" ? 1.02 : k==="a" || k==="p" ? .7 : .86)*UX; E("image", {href:"janggi/pieces/ivory/sh.webp", x:-z*.9, y:-z*.9+4, width:z*1.8, height:z*1.8, class:"sh"}, g); E("image", {href:jgPic(p), x:-z*.56, y:-z*.56+4, width:z*1.12, height:z*1.12}, g); const [x, y] = px(s); g.style.transform = `translate(${x}px,${y}px)`; return g; } E("circle", {cx:3, cy:8, r:k==="k" ? 68 : k==="a" || k==="p" ? 43 : 58, fill:`url(#${id}s)`}, g); E("image", {href:jgPic(p), x:-w/2, y:-w/2+3, width:w, height:w}, g); const [x, y] = px(s); g.style.transform = `translate(${x}px,${y}px)`; return g; };
   /* 아랫줄 기물이 앞에 오도록 순서를 맞춘다. 움직이는 기물(keep)은 건드리지 않아야 움직임이 끊기지 않는다 */
   const order = keep => { const L = Object.keys(node).sort((a, b) => xy(b)[1]-xy(a)[1]).map(s => node[s]), i = L.indexOf(keep); if(i<0) return S.append(...L); for(const n of L.slice(0, i)) S.insertBefore(n, keep); S.append(...L.slice(i+1)); };
   let shown = null;

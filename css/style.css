@@ -111,7 +111,7 @@ html{--mk:rgba(20,85,30,.5)}html.wood{--mk:rgba(62,140,62,.8)}
 .tall cg-board square.move-dest{background:radial-gradient(ellipse 17% 11.6% at center,var(--mk) 92%,transparent)}.tall cg-board square.oc.move-dest{background:radial-gradient(ellipse 48% 34.5% at center,transparent 85%,var(--mk) 88% 97%,transparent)}.tall cg-board square.move-dest:hover{background:radial-gradient(ellipse 46% 32% at center,var(--mk) 95%,transparent)}
 .tall cg-board square.selected{background:radial-gradient(ellipse 48% 34.5% at center,var(--mk) 95%,transparent)}.tall cg-board square.check{background:radial-gradient(ellipse 62% 48% at center,rgba(225,30,20,.95) 55%,rgba(225,30,20,.55) 72%,transparent)}
 .tall[data-game=chess] .play{padding-top:calc(var(--bs,616px)*.045 - 12px)}.tall #mb .bd{overflow:visible;margin-top:10px}.pks.piece [data-id=poly]{grid-column:1}@media(max-width:860px){.tall[data-game=chess] .play{padding-top:6px}}
-@media(max-width:860px){.gb{--th:7px}}.gb.tl{--th:calc(var(--bs,616px)*.036)}.gb.tl .hl{opacity:.35}.gb.tl .ln{stroke-width:2.3}.gb.tl .ln.e{stroke-width:3.4}@media(max-width:860px){.gb.tl{--th:12px}}
+@media(max-width:860px){.gb{--th:7px}}.gb.tl{--th:calc(var(--bs,616px)*.036);overflow:visible;border-radius:0;box-shadow:0 calc(var(--th) + 2px) 4px rgba(45,25,5,.5),2px calc(var(--th) + 12px) 24px rgba(50,30,10,.36)}.gb.tl .hl{opacity:.35}.gb.tl .ln{stroke-width:2.3}.gb.tl .ln.e{stroke-width:3.4}@media(max-width:860px){.gb.tl{--th:12px}}
 @media(prefers-reduced-motion:reduce){.gb .nw{animation:none}.jb .pc{transition:none}}
 /* 설정 칸 */
 .top #setBtn.on{background:var(--accent);color:#fff}

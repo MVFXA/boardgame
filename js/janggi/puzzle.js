@@ -1,16 +1,16 @@
 /* 장기 퍼즐: 외통 문제 풀기, 정답, 해설 */
-import { esc, store, stoneSound } from "../common.js?v=2701022308";
-import { jgGloss } from "../themes.js?v=2701022308";
-import { explain, wheelKeys, ib } from "../steps.js?v=2701022308";
-import { makeJanggi } from "./board.js?v=2701022308";
-import { parse, legal, move, nameOf, split } from "./logic.js?v=2701022308";
+import { esc, store, stoneSound } from "../common.js?v=2701022314";
+import { jgGloss } from "../themes.js?v=2701022314";
+import { explain, wheelKeys, ib } from "../steps.js?v=2701022314";
+import { makeJanggi } from "./board.js?v=2701022314";
+import { parse, legal, move, nameOf, split } from "./logic.js?v=2701022314";
 const $ = s => document.querySelector(s); let G = null, L = null, P = null, X = null, state = "", g = {}, node = null, n = 0, last = null, hint = false, note = "";
 const next = '<button class="on" id="jGo">다음 퍼즐</button>', on = (id, f) => { const b = $("#"+id); if(b) b.onclick = f; };
 /* 받침에 맞는 토씨. 자리 이름은 끝 숫자를 읽는 소리로 고른다 */
 const ro = s => s+(/[36]$|10$/.test(s) ? "으로" : "로"), eul = w => w+((w.charCodeAt(w.length-1)-0xac00)%28 ? "을" : "를");
 const walk = m => { const o = [{g:parse(P.fen)}]; for(const p of m.split(" ")){ const a = o[o.length-1].g, [s, t] = split(p); o.push({g:move(a, p), last:p, x:s!==t && !!a[t]}); } return o; };
 const step = m => { const [a, b] = split(m), x = a!==b && !!g[b]; stoneSound(); g = move(g, m); last = m; G.draw({g, last}); };
-async function load(id){ L ??= await (await fetch("janggi/data/p.json?v=2701022308")).json(); const i = id ? L.findIndex(p => p.id===id) : -1, at = i>=0 ? i : ((store.get("jgAt", -1)+1) % L.length); store.set("jgAt", at); P = L[at]; history.replaceState(null, "", "#j-"+P.id); start(); }
+async function load(id){ L ??= await (await fetch("janggi/data/p.json?v=2701022314")).json(); const i = id ? L.findIndex(p => p.id===id) : -1, at = i>=0 ? i : ((store.get("jgAt", -1)+1) % L.length); store.set("jgAt", at); P = L[at]; history.replaceState(null, "", "#j-"+P.id); start(); }
 function start(){ g = parse(P.fen); node = P.tree; n = 0; last = null; hint = false; note = ""; X = null; state = "play"; G.draw({g}); panel(); }
 const count = ["", "한", "두", "세"];
 function panel(){ const el = $("#jp"); el.classList.add("fix"); el.innerHTML = `<div class="turn"><i class="cho"></i>초 차례예요<span class="rate">${P.lv}</span></div><div class="say" aria-live="polite">${note || `<b>${count[P.n]} 수</b> 만에 외통을 만들어 보세요.`}</div><div class="foot">${state==="wrong" ? '<button class="on" id="jBack">다시 두기</button>' : `<button id="jHint"${hint ? " disabled" : ""}>힌트</button>`}<button id="jShow">정답 보기</button><button id="jGo">넘기기</button></div>`;
