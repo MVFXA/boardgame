@@ -15,7 +15,7 @@
 | 바둑판·장기판 밝은 나무, 주황빛 나무, 짙은 참나무 (`boards`) | [PyChess](https://github.com/gbtami/pychess-variants), [Lishogi](https://github.com/WandererXII/lishogi) | AGPL-3.0-or-later. 줄을 지우고 나뭇결만 썼습니다 |
 | 바둑판·장기판 비자나무 (`boards/kaya.jpg`) | Joonas Pihlajamaa, [jGoBoard](https://github.com/jokkebk/jgoboard) ([BesoGo](https://github.com/yewang/besogo)에서 색을 바꾼 것) | CC BY-NC 4.0 |
 | 바둑돌 조개·오석 (`go/stones`) | Andreas Tarnowsky, [go-assets](https://github.com/atarnowsky/go-assets) | CC BY-SA 4.0 |
-| 바둑돌 소리 (`go/sound`) | [Sabaki](https://github.com/SabakiHQ/Sabaki), Yichuan Shen | MIT. 길이와 크기를 맞췄습니다 |
+| 바둑돌 소리 (`go/sound`) | [Sabaki](https://github.com/SabakiHQ/Sabaki), Yichuan Shen | MIT. 크기와 음색을 바꿨습니다 |
 | 체스 판 그림 (`chess/boards`) | Lichess 제작자들, pirouetti ([lila](https://github.com/lichess-org/lila)) | AGPL-3.0-or-later. 크기를 줄였습니다 |
 | 체스 기물 메리다 | Armando Hernandez Marroquin | GPLv2+ |
 | 체스 기물 스턴티, 카디널, 지오코, 상아·적갈색(dubrovny) | sadsnake1 | CC BY-NC-SA 4.0 |

@@ -109,7 +109,7 @@ cg-board square.good{background-color:rgba(60,160,70,.55)}
 .top #setBtn.on{background:var(--accent);color:#fff}
 #set{position:fixed;z-index:30;overflow-y:auto;overscroll-behavior:contain;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 22px 20px}
 .setting .side{visibility:hidden}
-#set h2{font-size:18px;margin:0}#set .only-chess h3{border:0;padding-top:0}#sndRow .ib{margin-top:4px}
+#set h2{font-size:18px;margin:0}#set .only-chess h3{border:0;padding-top:0}.snds{display:flex;align-items:flex-start;gap:8px;margin-top:8px}#sndPick{display:flex;flex-wrap:wrap;gap:8px}#sndPick button{padding:0 12px;font-size:14.5px}#sndPick .sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);background:var(--soft);font-weight:600}
 .pks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px -6px 0}.pks button{border:2px solid transparent;background:none;padding:5px 4px 6px;border-radius:10px;min-height:0;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:13px;line-height:1.3}.pks button:hover{background:var(--hover)}.pks button.sel{border-color:var(--accent);background:var(--soft);font-weight:600}
 .pks i{display:flex;align-items:center;justify-content:center;width:100%;height:46px;border-radius:6px}.pks.board i{box-shadow:inset 0 0 0 1px rgba(60,35,5,.18);background-position:center}.pks.piece i{background:#ead2a0}.pks i img{width:36px;height:36px}.pks i svg{height:38px}
 #set h3{font-size:14px;color:var(--muted);margin:16px 0 4px;padding-top:14px;border-top:1px solid var(--line)}

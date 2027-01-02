@@ -1,5 +1,5 @@
 /* 글 속의 수에 마우스를 올리면 뜨는 작은 판 */
-import { makeBoard } from "./common.js?v=2701021008";
+import { makeBoard } from "./common.js?v=2701021022";
 const el = document.createElement("div"); el.id = "mb"; el.setAttribute("aria-hidden", "true"); el.innerHTML = '<div class="b"></div><p></p>'; document.body.append(el);
 let B = null, on = null;
 export const mini = {
