@@ -2,8 +2,8 @@
    글 속 [구절](표시): @n 그 문단 수순에서 n수 뒤, =a1b2.c3d4 따로 보여 줄 수순, e4 그 칸, e1>h4 노림, e1-h4 지킴
    문단: t 글, m 판에서 둘 수순, d 다 두고 나서 남길 표시(없으면 글 속 표시에서 고른다), q 정답과 다른 길이면 그 길을 고르는 단추의 글
    s 가 있으면 문장 단위로 넘긴다: [몇 수 둔 판, 문장, 그때 판에 남길 표시] */
-import { rich, moveSound } from "./common.js?v=2701020728";
-import { gloss } from "./themes.js?v=2701020728";
+import { rich, moveSound } from "./common.js?v=2701020923";
+import { gloss } from "./themes.js?v=2701020923";
 const uci = u => ({from:u.slice(0,2), to:u.slice(2,4), promotion:u[4] || "q"});
 const walk = (fen, L, last, cap) => { const c = new Chess(fen), o = [{fen, last, cap}]; for(const u of L){ const m = c.move(uci(u)); if(!m) break; o.push({fen:c.fen(), last:[m.from, m.to], san:m.san, cap:m.captured}); } return o; };
 /* 글 속 {n}: 여기부터 n수째를 말한다, {x}: 판에 두지 않는 곁가지 */

@@ -1,5 +1,5 @@
 /* 바둑판 그리기. view: 보여 줄 부분(왼쪽 줄, 아래 줄, 줄 수). 잘린 쪽은 줄이 끝까지 이어져 보인다 */
-import { COL, at, xy } from "./logic.js?v=2701020728";
+import { COL, at, xy } from "./logic.js?v=2701020923";
 const NS = "http://www.w3.org/2000/svg", U = 100, M = 88;
 const E = (t, a, p) => { const e = document.createElementNS(NS, t); for(const k in a) e.setAttribute(k, a[k]); p?.append(e); return e; };
 let uid = 0;

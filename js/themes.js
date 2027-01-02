@@ -60,7 +60,14 @@ const CH = WORD.length; WORD.push([/맞보기/g, "값이 같은 자리가 두 �
  [/활로/g, "돌에서 줄을 따라 바로 옆에 있는 빈자리예요. 모두 막히면 잡혀요."],
  [/옥집/g, "집처럼 보이지만 단수가 되면 스스로 메워야 해서 집이 되지 못하는 자리예요."],
  [/패(?=가|를)/g, "서로 한 점씩 되따낼 수 있는 모양이에요. 바로는 되따낼 수 없고, 다른 곳에 한 번 둔 다음에 따낼 수 있어요."]);
-export const goGloss = h => WORD.reduce((h, [re], i) => i<CH ? h : h.replace(re, w => `<span class="gw" data-w="${i}">${w}</span>`), h);
+/* 장기 용어 */
+const JG = WORD.length; WORD.push([/외통/g, "장군을 피할 방법이 없어서 게임이 끝나는 상태예요. 체스의 체크메이트와 같아요."],
+ [/양수겸장/g, "기물 두 개가 한꺼번에 장군을 부르는 것이에요."],
+ [/포다리/g, "포가 움직이거나 공격할 때 뛰어넘는 기물이에요."],
+ [/궁성/g, "대각선이 그려진 3×3 자리예요. 궁과 사는 이 안에서만 움직여요."],
+ [/멱/g, "마와 상이 지나가는 길목이에요. 여기에 기물이 있으면 그쪽으로 갈 수 없어요."]);
+const part = (a, b) => h => WORD.reduce((h, [re], i) => i<a || i>=b ? h : h.replace(re, w => `<span class="gw" data-w="${i}">${w}</span>`), h);
+export const goGloss = part(CH, JG), jgGloss = part(JG, WORD.length);
 const tip = document.createElement("div"); tip.id = "gw"; tip.setAttribute("role", "tooltip"); document.body.append(tip); let on = null;
 const close = () => { on = null; tip.classList.remove("on"); };
 const pop = e => { on = e; tip.textContent = WORD[e.dataset.w][1]; const r = e.getClientRects()[0], w = tip.offsetWidth, h = tip.offsetHeight; tip.style.left = Math.max(8, Math.min(innerWidth-w-8, r.left+r.width/2-w/2))+"px"; tip.style.top = (r.top-h-8>8 ? r.top-h-8 : r.bottom+8)+"px"; tip.classList.add("on"); };

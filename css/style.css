@@ -99,9 +99,11 @@ cg-board square.good{background-color:rgba(60,160,70,.55)}
 .gb .sh{fill:rgba(60,35,5,.28)}.gb .sw{stroke:#b9b0a0;stroke-width:1.5}.gb .gh{opacity:.45;pointer-events:none}.gb .nw{animation:gs .16s ease-out}@keyframes gs{from{transform:scale(1.12);opacity:.3}}
 .gb .lm{fill:none;stroke-width:6}.gb .lm.b{stroke:#f4efe4}.gb .lm.w{stroke:#3a3632}
 .gb .mk{pointer-events:none}.gb .ri{fill:none;stroke:#2f7d32;stroke-width:8}.gb .ey{fill:rgba(47,125,50,.78)}.gb .cx{fill:none;stroke:#b8392a;stroke-width:10;stroke-linecap:round}.gb .li{fill:#1f6fd6}.gb .tb{fill:#2b2825}.gb .tw{fill:#fffdf8;stroke:#8d8475;stroke-width:2}
-.bk{display:inline-flex!important;align-items:center;gap:4px;padding-left:8px!important}#gp{display:flex;flex-direction:column}#gp.fix{max-height:var(--bs,616px)}#gp .turn{min-height:36px;gap:4px;white-space:nowrap}#gp .turn i{margin-right:8px}#gp .turn .rate{margin-right:10px}#gp .turn button.on{min-height:36px;padding:0 13px;font-size:14.5px;font-weight:600}
-@media(max-width:860px){#gp.fix{max-height:none}#gp .turn{gap:2px;min-height:38px}}
-@media(prefers-reduced-motion:reduce){.gb .nw{animation:none}}
+.bk{display:inline-flex!important;align-items:center;gap:4px;padding-left:8px!important}:is(#gp,#jp){display:flex;flex-direction:column}:is(#gp,#jp).fix{max-height:var(--bs,616px)}:is(#gp,#jp) .turn{min-height:36px;gap:4px;white-space:nowrap}:is(#gp,#jp) .turn i{margin-right:8px}:is(#gp,#jp) .turn .rate{margin-right:10px}:is(#gp,#jp) .turn button.on{min-height:36px;padding:0 13px;font-size:14.5px;font-weight:600}
+@media(max-width:860px){:is(#gp,#jp).fix{max-height:none}:is(#gp,#jp) .turn{gap:2px;min-height:38px}}
+.turn i.cho{background:#1d3a8f;border-color:#1d3a8f}
+.jb{touch-action:manipulation}.jb .pc{transition:transform .2s ease-out}.jb .pc.dg{transition:none;cursor:grabbing}.jb image{pointer-events:none}.gb .lst{fill:rgba(120,135,10,.42)}.gb .ar{fill:none;stroke:#2f7d32;stroke-width:12;opacity:.88}.gb .dt{fill:#1f6fd6}.gb .sl{fill:none;stroke:#2f7d32;stroke-width:7}.gb .sd{fill:rgba(35,95,40,.6)}.gb .sc{fill:none;stroke:rgba(35,95,40,.6);stroke-width:9}
+@media(prefers-reduced-motion:reduce){.gb .nw{animation:none}.jb .pc{transition:none}}
 /* 설정 칸 */
 .top #setBtn.on{background:var(--accent);color:#fff}
 #set{position:fixed;z-index:30;overflow-y:auto;overscroll-behavior:contain;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 22px 20px}

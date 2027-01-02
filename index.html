@@ -6,13 +6,13 @@
 <meta name="robots" content="noindex">
 <title>보드게임</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4'%3E%3Cpath fill='%23f0d9b5' d='M0 0h4v4H0z'/%3E%3Cpath fill='%23b58863' d='M2 0h2v2H2zM0 2h2v2H0z'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="vendor/chessground.base.css?v=2701020728">
-<link rel="stylesheet" href="vendor/chessground.cburnett.css?v=2701020728">
-<link rel="stylesheet" href="css/style.css?v=2701020728">
+<link rel="stylesheet" href="vendor/chessground.base.css?v=2701020923">
+<link rel="stylesheet" href="vendor/chessground.cburnett.css?v=2701020923">
+<link rel="stylesheet" href="css/style.css?v=2701020923">
 </head>
 <body>
 <header class="top"><div>
-  <div class="gm"><button id="gmBtn" aria-haspopup="true" aria-expanded="false"><h1 id="gmName">체스</h1><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button><div id="gmList" hidden><a href="#puzzle" data-g="chess">체스</a><a href="#go-puzzle" data-g="go">바둑</a></div></div>
+  <div class="gm"><button id="gmBtn" aria-haspopup="true" aria-expanded="false"><h1 id="gmName">체스</h1><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button><div id="gmList" hidden><a href="#puzzle" data-g="chess">체스</a><a href="#go-puzzle" data-g="go">바둑</a><a href="#jg-puzzle" data-g="janggi">장기</a></div></div>
   <nav class="tabs" id="tabs"></nav>
   <button id="setBtn" class="ib" aria-label="설정" title="설정" aria-expanded="false" aria-controls="set"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.11 5.16L10.38 2.54L13.62 2.54L13.89 5.16L15.50 5.82L17.54 4.16L19.84 6.46L18.18 8.50L18.84 10.11L21.46 10.38L21.46 13.62L18.84 13.89L18.18 15.50L19.84 17.54L17.54 19.84L15.50 18.18L13.89 18.84L13.62 21.46L10.38 21.46L10.11 18.84L8.50 18.18L6.46 19.84L4.16 17.54L5.82 15.50L5.16 13.89L2.54 13.62L2.54 10.38L5.16 10.11L5.82 8.50L4.16 6.46L6.46 4.16L8.50 5.82z"/><circle cx="12" cy="12" r="3"/></svg></button>
 </div></header>
@@ -75,6 +75,20 @@
   </div>
 </section>
 
+<section id="v-jrules" class="w" hidden>
+  <div class="play">
+    <div><div class="bd" id="jrbd"></div></div>
+    <div class="side"><div class="rl" id="jlist"></div><div class="panel"><h2 id="jname"></h2><div class="say" id="jsay" style="margin-top:0"></div><div class="row acts"><button id="jagain">처음으로</button></div></div></div>
+  </div>
+</section>
+
+<section id="v-jpuzzle" class="w" hidden>
+  <div class="play">
+    <div><div class="bd" id="jbd"></div></div>
+    <div class="side"><div class="panel" id="jp"></div></div>
+  </div>
+</section>
+
 <aside id="set" aria-label="설정" hidden>
   <p class="sh">바꾸면 바로 저장돼요.</p>
   <h3 class="only-chess">퍼즐</h3>
@@ -84,11 +98,11 @@
   <div class="sr"><span id="sndS"></span><span class="row"><button id="snd"></button><button id="sndNew">소리 바꾸기</button></span></div>
   <input type="file" id="sndFile" accept="audio/*,.mp3" multiple hidden>
   <h3>출처</h3>
-  <ul><li>체스 퍼즐: <a href="https://database.lichess.org/#puzzles" target="_blank" rel="noopener">Lichess 퍼즐 데이터베이스</a> (CC0)</li><li>바둑 퍼즐: <a href="https://gogameguru.com/" target="_blank" rel="noopener">Go Game Guru</a>, 안영길 8단·David Ormerod (CC BY-NC-SA 4.0)</li><li>체스 판: <a href="https://github.com/lichess-org/chessground" target="_blank" rel="noopener">chessground</a> (GPL-3.0)</li><li>체스 기물: cburnett (GPLv2+)</li><li><a href="https://github.com/MVFXA/boardgame/blob/main/CREDITS.md" target="_blank" rel="noopener">전체 목록과 허가 조건</a></li></ul>
+  <ul><li>체스 퍼즐: <a href="https://database.lichess.org/#puzzles" target="_blank" rel="noopener">Lichess 퍼즐 데이터베이스</a> (CC0)</li><li>바둑 퍼즐: <a href="https://gogameguru.com/" target="_blank" rel="noopener">Go Game Guru</a>, 안영길 8단·David Ormerod (CC BY-NC-SA 4.0)</li><li>장기 퍼즐: <a href="https://github.com/leskhe0520/janggi" target="_blank" rel="noopener">leskhe0520/janggi</a> (GPL-3.0)</li><li>장기 기물: <a href="https://github.com/Kadagaden/chess-pieces" target="_blank" rel="noopener">Kadagaden</a> (CC BY 4.0)</li><li>체스 판: <a href="https://github.com/lichess-org/chessground" target="_blank" rel="noopener">chessground</a> (GPL-3.0)</li><li>체스 기물: cburnett (GPLv2+)</li><li><a href="https://github.com/MVFXA/boardgame/blob/main/CREDITS.md" target="_blank" rel="noopener">전체 목록과 허가 조건</a></li></ul>
 </aside>
 
-<script src="vendor/chess.js?v=2701020728"></script>
-<script src="js/pieces.js?v=2701020728"></script>
-<script type="module" src="js/main.js?v=2701020728"></script>
+<script src="vendor/chess.js?v=2701020923"></script>
+<script src="js/pieces.js?v=2701020923"></script>
+<script type="module" src="js/main.js?v=2701020923"></script>
 </body>
 </html>
