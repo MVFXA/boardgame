@@ -1,5 +1,5 @@
 /* 게임마다 고르는 판과 기물. 고른 것은 이 브라우저에 저장된다 */
-import { store } from "./common.js?v=2701030059";
+import { store } from "./common.js?v=2701030122";
 const WOOD = [["pale","밝은 나무","#4b3c1e","#bd9f62","#8d7340"],["kaya","비자나무","#4a3314","#b98a3c","#8a6224"],["warm","주황빛 나무","#43260a","#b9762e","#875019"],["oak","짙은 참나무","#2a1a0a","#77522a","#50351a"],["gold","노란 판","#35312a","#a87a3c","#7c5626"],["log","원목","#33271a","#a5743c","#755026"]].map(([id, n, ln, s1, s2]) => ({id, n, ln, s1, s2, img:`boards/${id}.jpg`}));
 const CB = [["brown","갈색","","#f0d9b5","#b58863"],["green","초록","green.png","#ffffdd","#86a666"],["walnut","호두나무","walnut.jpg","#dfbb8a","#8f5c3b"],["mahogany","마호가니","mahogany.jpg","#d8ae7c","#7b3b29"],["maple","단풍나무","maple.jpg","#e0be92","#b46f3c"],["maple2","붉은 단풍나무","maple2.jpg","#dec197","#a77255"],["wood","나무","wood.jpg","#d7a15b","#9a5823"],["wood4","짙은 나무","wood4.jpg","#c09e69","#865b36"]].map(([id, n, f, lt, dk]) => ({id, n, lt, dk, img:f && "chess/boards/"+f}));
 const list = L => L.map(([id, n]) => ({id, n}));
@@ -33,7 +33,7 @@ const NS = "http://www.w3.org/2000/svg"; export const E = (t, a, p) => { const e
 let uid = 0;
 export function wood(svg, base, W, g, H = W){ svg.classList.toggle("tl", tilted(g)); const L = look(g, "board"), id = "wd"+(++uid); base.innerHTML = ""; for(const [k, v] of [["--ln", L.ln], ["--s1", L.s1], ["--s2", L.s2]]) svg.style.setProperty(k, v);
   /* 기울인 판은 앞면 두께와 빛까지 한 번에 그려 둔 그림을 쓴다. 앞면(F)은 판 아래로 나온다 */
-  if(tilted(g)){ const F = W*(g==="go" ? .042 : .028); svg.style.setProperty("--th", F/W*100); E("image", {href:`boards/t/${g==="go" ? "g" : "j"}_${L.id}.webp`, width:W, height:H+F, preserveAspectRatio:"none"}, base); const ln = E("g", {}, base); return d => E("path", {d, class:"ln"}, ln); }
+  if(tilted(g)){ const F = W*(g==="go" ? .040 : .032); svg.style.setProperty("--th", F/W*100); E("image", {href:`boards/t/${g==="go" ? "g" : "j"}_${L.id}.webp`, width:W, height:H+F, preserveAspectRatio:"none"}, base); const ln = E("g", {}, base); return d => E("path", {d, class:"ln"}, ln); }
   svg.style.removeProperty("--th");
   E("linearGradient", {id, x1:0, y1:0, x2:1, y2:1}, base).innerHTML = '<stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#3a1c00" stop-opacity=".15"/>';
   E("rect", {width:W, height:H, fill:L.s1}, base); E("image", {href:L.img, width:W, height:H, preserveAspectRatio:"none"}, base); E("rect", {width:W, height:H, fill:`url(#${id})`}, base);

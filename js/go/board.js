@@ -1,9 +1,9 @@
-/* 바둑판 그리기. view: 보여 줄 부분(왼쪽 줄, 아래 줄, 줄 수). 잘린 쪽은 줄이 끝까지 이어져 보인다 */
-import { COL, at, xy } from "./logic.js?v=2701030059";
-import { E, wood, stone, stoneDefs, tilted, TILT } from "../looks.js?v=2701030059";
+/* 바둑판 그리기. co: 좌표 글자 보이기(규칙 탭). view: 보여 줄 부분(왼쪽 줄, 아래 줄, 줄 수). 잘린 쪽은 줄이 끝까지 이어져 보인다 */
+import { COL, at, xy } from "./logic.js?v=2701030122";
+import { E, wood, stone, stoneDefs, tilted, TILT } from "../looks.js?v=2701030122";
 const U = 100, M = 88;
 let uid = 0;
-export function makeGo(el, onPlay){ const id = "g"+(++uid), svg = E("svg", {class:"gb"}, el); let N = 19, V = {x:0, y:0, n:19}, turn = null, ok = () => true, shown = null;
+export function makeGo(el, onPlay, co = false){ const id = "g"+(++uid), svg = E("svg", {class:"gb"}, el); let N = 19, V = {x:0, y:0, n:19}, turn = null, ok = () => true, shown = null;
   const D = E("defs", {}, svg);
   D.innerHTML = stoneDefs(id)+`<clipPath id="${id}k"><rect y="-60" width="0" height="0"/></clipPath>`;
   let K = 1; const base = E("g", {}, svg), low = E("g", {"clip-path":`url(#${id}k)`}, svg), S = E("g", {}, svg), top = E("g", {}, svg), ghost = E("circle", {r:46, class:"gh", visibility:"hidden"}, svg), gi = E("image", {width:112, height:112, class:"gh", visibility:"hidden"}, svg);
@@ -12,7 +12,7 @@ export function makeGo(el, onPlay){ const id = "g"+(++uid), svg = E("svg", {clas
     const L = V.x>0 ? 0 : M, R = V.x+V.n<N ? W : W-M, B = V.y>0 ? W : W-M, T = V.y+V.n<N ? 0 : M;
     for(let i = 0; i<V.n; i++){ const edge = k => k===0 || k===N-1, a = M+i*U, vx = edge(V.x+i), hy = edge(V.y+V.n-1-i); line(`M${a} ${T*K}V${B*K}`, vx); line(`M${L} ${a*K}H${R}`, hy); }
     const star = N===19 ? [3,9,15] : N===9 ? [2,4,6] : []; for(const a of star) for(const b of star){ if(N===9 && (a===4)!==(b===4)) continue; if(a<V.x || a>=V.x+V.n || b<V.y || b>=V.y+V.n) continue; const [x, y] = px(at(a, b)); E("ellipse", {cx:x, cy:y, rx:9, ry:9*K, class:"st"}, base); }
-    for(let i = 0; i<V.n; i++){ E("text", {x:M+i*U, y:H-(K<1 ? 7 : 11), class:"co"}, base).textContent = COL[V.x+i]; E("text", {x:W-20, y:(M+(V.n-1-i)*U)*K+9, class:"co"}, base).textContent = V.y+i+1; } }
+    if(co) for(let i = 0; i<V.n; i++){ E("text", {x:M+i*U, y:H-(K<1 ? 7 : 11), class:"co"}, base).textContent = COL[V.x+i]; E("text", {x:W-20, y:(M+(V.n-1-i)*U)*K+9, class:"co"}, base).textContent = V.y+i+1; } }
   /* 돌 윗면의 가운데 */
   const up = p => { const [a, b] = px(p); return [a, K<1 ? b-7 : b]; };
   /* marks: S1 동그라미, *S1 집 자리, xS1 못 두는·죽은 자리, .S1 활로, bS1·wS1 흑집·백집 */

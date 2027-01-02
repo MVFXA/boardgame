@@ -1,17 +1,17 @@
-/* 장기판 그리기와 기물 옮기기. 초가 아래쪽 */
-import { at, xy, isCho, nameOf, king, checkers, split } from "./logic.js?v=2701030059";
-import { E, wood, jgPic, tilted, TILT } from "../looks.js?v=2701030059";
+/* 장기판 그리기와 기물 옮기기. 초가 아래쪽. co: 좌표 글자 보이기(규칙 탭) */
+import { at, xy, isCho, nameOf, king, checkers, split } from "./logic.js?v=2701030122";
+import { E, wood, jgPic, tilted, TILT } from "../looks.js?v=2701030122";
 const M = 88, T = 74, UX = 112.5, W = M*2+900;
 let uid = 0;
-export function makeJanggi(el, onPlay){ const id = "j"+(++uid), svg = E("svg", {class:"gb jb", viewBox:`0 0 ${W} ${W}`}, el);
+export function makeJanggi(el, onPlay, co = false){ const id = "j"+(++uid), svg = E("svg", {class:"gb jb", viewBox:`0 0 ${W} ${W}`}, el);
   /* 실사 기물이면 판이 조금 더 길다. UY: 가로줄 간격, H: 판의 세로 길이 */
   let UY = 100, H = W; const px = s => { const [x, y] = xy(s); return [M+x*UX, T+(10-y)*UY]; };
   E("defs", {}, svg).innerHTML = `<radialGradient id="${id}s"><stop offset="0" stop-color="#231200" stop-opacity=".32"/><stop offset=".72" stop-color="#231200" stop-opacity=".25"/><stop offset="1" stop-color="#231200" stop-opacity="0"/></radialGradient><radialGradient id="${id}c"><stop offset="0" stop-color="#f00"/><stop offset=".45" stop-color="#e01500" stop-opacity=".85"/><stop offset="1" stop-color="#b00" stop-opacity="0"/></radialGradient><clipPath id="${id}k"><rect y="-60" width="${W}" height="1400"/></clipPath><marker id="${id}a" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.6" markerHeight="3.6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2f7d32"/></marker>`;
   const base = E("g", {}, svg), low = E("g", {}, svg), S = E("g", {"clip-path":`url(#${id}k)`}, svg), top = E("g", {}, svg), pick = E("g", {}, svg); let node = {}, cur = {}, side = null, dests = () => [], sel = null, drag = null, skip = false, auto = false;
-  const R = M+900, paint = () => { UY = tilted("janggi") ? 106.5 : 100; H = tilted("janggi") ? 1123 : W; const B = T+9*UY; svg.setAttribute("viewBox", `0 0 ${W} ${H}`); el.style.aspectRatio = `${W}/${H}`; const line = wood(svg, base, W, "janggi", H); for(let i = 0; i<9; i++) line(`M${M+i*UX} ${T}V${B}`, i%8===0); for(let i = 0; i<10; i++) line(`M${M} ${T+i*UY}H${R}`, i%9===0);
+  const R = M+900, paint = () => { UY = tilted("janggi") ? 106.5 : 100; H = (tilted("janggi") ? 1123 : W)-(co ? 0 : tilted("janggi") ? 16 : 28); const B = T+9*UY; svg.setAttribute("viewBox", `0 0 ${W} ${H}`); el.style.aspectRatio = `${W}/${H}`; const line = wood(svg, base, W, "janggi", H); for(let i = 0; i<9; i++) line(`M${M+i*UX} ${T}V${B}`, i%8===0); for(let i = 0; i<10; i++) line(`M${M} ${T+i*UY}H${R}`, i%9===0);
     if(svg.classList.contains("tl")) line(`M${M-14} ${T-13}H${R+14}V${B+13}H${M-14}Z`);
     for(const y of [T, T+7*UY]) line(`M${M+3*UX} ${y}l${2*UX} ${2*UY}m0 ${-2*UY}l${-2*UX} ${2*UY}`);
-    for(let i = 0; i<9; i++) E("text", {x:M+i*UX, y:H-14, class:"co"}, base).textContent = "abcdefghi"[i]; for(let i = 1; i<11; i++) E("text", {x:W-18, y:T+(10-i)*UY+9, class:"co"}, base).textContent = i; }; paint();
+    if(co) for(let i = 0; i<9; i++) E("text", {x:M+i*UX, y:H-14, class:"co"}, base).textContent = "abcdefghi"[i]; if(co) for(let i = 1; i<11; i++) E("text", {x:W-18, y:T+(10-i)*UY+9, class:"co"}, base).textContent = i; }; paint();
   addEventListener("look", e => { if(e.detail!=="janggi") return; paint(); S.innerHTML = ""; for(const s in node) node[s] = put(s, cur[s]); order(); if(shown) marked(shown); });
   /* 빛은 왼쪽 위에서 온다. 오른쪽 아래로 갈수록 기물도 판처럼 조금씩 어두워진다 */
   const shade = (g, x, y) => { const i = g.querySelector(".bo"); if(i) i.style.filter = `brightness(${(1.03-.1*(x/W*.5+y/H*.5)).toFixed(3)})`; };
