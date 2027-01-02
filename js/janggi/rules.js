@@ -1,8 +1,8 @@
 /* 장기 규칙: 기물을 직접 움직여 보기 */
-import { rich, stoneSound } from "../common.js?v=2701022159";
-import { jgPic } from "../looks.js?v=2701022159";
-import { makeJanggi } from "./board.js?v=2701022159";
-import { parse, legal, reach, move, split, king, checkers } from "./logic.js?v=2701022159";
+import { rich, stoneSound } from "../common.js?v=2701022208";
+import { jgPic } from "../looks.js?v=2701022208";
+import { makeJanggi } from "./board.js?v=2701022208";
+import { parse, legal, reach, move, split, king, checkers } from "./logic.js?v=2701022208";
 const $ = s => document.querySelector(s), NEW = "rnba1abnr/4k4/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/4K4/RNBA1ABNR";
 /* f: 배치, solo: 초 기물만 마음대로 움직여 보기, duel: 번갈아 두기, goal: 둬 볼 수(all이면 어떤 수든), done: 둔 다음 글 */
 const R = [
