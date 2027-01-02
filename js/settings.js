@@ -1,8 +1,8 @@
 /* 설정 칸 내용: 지금 보는 게임 것만 보여 준다 */
-import { esc, stoneSound } from "./common.js?v=2701022008";
-import { LOOKS, look, pick, chessPic, jgPic, stone, stoneDefs, E } from "./looks.js?v=2701022008";
+import { esc, stoneSound } from "./common.js?v=2701022146";
+import { LOOKS, look, pick, chessPic, jgPic, stone, stoneDefs, E } from "./looks.js?v=2701022146";
 const $ = s => document.querySelector(s), A = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
-const INFO = { chess:["체스", "기물", [`퍼즐: ${A("https://database.lichess.org/#puzzles", "Lichess 퍼즐 데이터베이스")}`, `판과 기물: ${A("https://github.com/lichess-org/lila", "Lichess")}, ${A("https://github.com/lichess-org/chessground", "chessground")}`, `호두나무·마호가니 판: ${A("https://ambientcg.com", "ambientCG")}(나뭇결)`]],
+const INFO = { chess:["체스", "기물", [`퍼즐: ${A("https://database.lichess.org/#puzzles", "Lichess 퍼즐 데이터베이스")}`, `판과 기물: ${A("https://github.com/lichess-org/lila", "Lichess")}, ${A("https://github.com/lichess-org/chessground", "chessground")}`, `실사 기물: ${A("https://github.com/youssefmohammed12/Staunton", "Polyy.AI")}, ${A("https://github.com/clarkerubber/Staunton-Pieces", "James Clarke")}, ${A("https://polyhaven.com/a/chess_set", "Riley Queen")}`, `호두나무·마호가니 판: ${A("https://ambientcg.com", "ambientCG")}(나뭇결)`]],
   go:["바둑", "돌", [`퍼즐: ${A("https://gogameguru.com/", "Go Game Guru")} (안영길 8단, David Ormerod)`, `판: ${A("https://github.com/gbtami/pychess-variants", "PyChess")}, ${A("https://github.com/jokkebk/jgoboard", "jGoBoard")}`, `조개·오석 돌: ${A("https://github.com/atarnowsky/go-assets", "Andreas Tarnowsky")}`, `소리: ${A("https://github.com/SabakiHQ/Sabaki", "Sabaki")}`]],
   janggi:["장기", "기물", [`퍼즐: ${A("https://github.com/leskhe0520/janggi", "leskhe0520/janggi")}`, `기물: ${A("https://github.com/Kadagaden/chess-pieces", "Kadagaden")}`, `판: ${A("https://github.com/gbtami/pychess-variants", "PyChess")}, ${A("https://github.com/jokkebk/jgoboard", "jGoBoard")}`, `소리: ${A("https://github.com/sojourners/public-Xiangqi", "TCHESS")}`]] };
 const two = (a, b) => `<img src="${a}" alt=""><img src="${b}" alt="">`;

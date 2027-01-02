@@ -1,9 +1,9 @@
 /* 게임마다 고르는 판과 기물. 고른 것은 이 브라우저에 저장된다 */
-import { store } from "./common.js?v=2701022008";
+import { store } from "./common.js?v=2701022146";
 const WOOD = [["pale","밝은 나무","#4b3c1e","#bd9f62","#8d7340"],["kaya","비자나무","#4a3314","#b98a3c","#8a6224"],["warm","주황빛 나무","#43260a","#b9762e","#875019"],["oak","짙은 참나무","#2a1a0a","#77522a","#50351a"]].map(([id, n, ln, s1, s2]) => ({id, n, ln, s1, s2, img:`boards/${id}.jpg`}));
 const CB = [["brown","갈색","","#f0d9b5","#b58863"],["maple","단풍나무","maple.jpg","#e0be92","#b46f3c"],["maple2","붉은 단풍나무","maple2.jpg","#dec197","#a77255"],["wood","나무","wood.jpg","#d7a15b","#9a5823"],["wood4","짙은 나무","wood4.jpg","#c09e69","#865b36"],["green","초록","green.png","#ffffdd","#86a666"],["walnut","호두나무","walnut.jpg","#dfbb8a","#8f5c3b"],["mahogany","마호가니","mahogany.jpg","#d8ae7c","#7b3b29"]].map(([id, n, f, lt, dk]) => ({id, n, lt, dk, img:f && "chess/boards/"+f}));
 const list = L => L.map(([id, n]) => ({id, n}));
-export const LOOKS = { chess:{board:CB, piece:list([["cburnett","기본"],["merida","메리다"],["cardinal","카디널"]])},
+export const LOOKS = { chess:{board:CB, piece:list([["cburnett","기본"],["merida","메리다"],["cardinal","카디널"],["poly","실사 1"],["clarke","실사 2"],["ph","실사 3"],["bw","실사 4"]])},
   go:{board:WOOD, piece:list([["soft","기본"],["shell","조개·오석"],["glass","유리"],["flat","납작한 돌"]]), sound:list([["soft","부드럽게"],["faint","은은하게"]])}, janggi:{board:WOOD, piece:list([["ka","한자"],["han","한글"],["wood","나무 한자"],["flat","납작한 한자"]])} };
 export const look = (g, k) => { const L = LOOKS[g][k], id = store.get("look", {})[g+"-"+k]; return L.find(x => x.id===id) || L[0]; };
 export function pick(g, k, id){ store.set("look", {...store.get("look", {}), [g+"-"+k]:id}); if(g==="chess") chess(); dispatchEvent(new CustomEvent("look", {detail:g})); }
@@ -13,11 +13,12 @@ export const jgPic = (p, id = look("janggi", "piece").id) => `janggi/pieces/${id
 
 /* 체스: 판 무늬와 기물 그림을 스타일로 바꾼다 */
 const BASE = window.PIECE, css = document.head.appendChild(document.createElement("style")), ROLE = {K:"king", Q:"queen", R:"rook", B:"bishop", N:"knight", P:"pawn"};
-/* 나무 기물 네 벌은 직접 렌더링한 그림(webp)이다 */
-const WEBP = ["box","walnut","rose","ivory"];
-export const chessPic = (p, id = look("chess", "piece").id) => id==="cburnett" ? BASE[p] : `chess/pieces/${id}/${p===p.toUpperCase() ? "w" : "b"}${p.toUpperCase()}.${WEBP.includes(id) ? "webp" : "svg"}`;
+/* 실사 기물: 3D 모델을 비스듬히 내려다본 그림. 판에는 높이가 1.4칸인 그림을 쓰고, 작은 아이콘에는 정사각형(i)을 쓴다 */
+const REAL = ["poly","clarke","ph","bw"]; export const isReal = id => REAL.includes(id);
+export const chessPic = (p, id = look("chess", "piece").id) => id==="cburnett" ? BASE[p] : `chess/pieces/${id}/${p===p.toUpperCase() ? "w" : "b"}${p.toUpperCase()}${REAL.includes(id) ? "i.webp" : ".svg"}`;
 function chess(){ const B = look("chess", "board"), P = look("chess", "piece").id, old = new Map(Object.entries(window.PIECE).map(([p, u]) => [u, p])); window.PIECE = Object.fromEntries(Object.keys(BASE).map(p => [p, chessPic(p, P)]));
-  css.textContent = `:root{--lt:${B.lt};--dk:${B.dk}}`+(B.img ? `.bd cg-board{background-image:url(${B.img})}` : "")+(P==="cburnett" ? "" : Object.entries(ROLE).map(([p, r]) => `.cg-wrap piece.${r}.white{background-image:url(${chessPic(p, P)})}.cg-wrap piece.${r}.black{background-image:url(${chessPic(p.toLowerCase(), P)})}`).join(""));
+  css.textContent = `:root{--lt:${B.lt};--dk:${B.dk}}`+(B.img ? `.bd cg-board{background-image:url(${B.img})}` : "")+(P==="cburnett" ? "" : Object.entries(ROLE).map(([p, r]) => [["white", p], ["black", p.toLowerCase()]].map(([c, q]) => `.cg-wrap piece.${r}.${c}{background-image:url(${chessPic(q, P).replace("i.webp", ".webp")})}`).join("")).join(""));
+  const was = document.documentElement.classList.contains("tall"); document.documentElement.classList.toggle("tall", isReal(P)); if(was!==isReal(P)) dispatchEvent(new Event("resize"));
   /* 이미 그려진 작은 그림들 */
   for(const [q, a] of [["#v-rules img", "src"], ["#open image", "href"]]) document.querySelectorAll(q).forEach(e => { const p = old.get(e.getAttribute(a)); if(p) e.setAttribute(a, PIECE[p]); }); }
 chess();
