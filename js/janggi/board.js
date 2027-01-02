@@ -1,6 +1,6 @@
 /* 장기판 그리기와 기물 옮기기. 초가 아래쪽 */
-import { at, xy, isCho, nameOf, king, checkers, split } from "./logic.js?v=2701022332";
-import { E, wood, jgPic, tilted, TILT } from "../looks.js?v=2701022332";
+import { at, xy, isCho, nameOf, king, checkers, split } from "./logic.js?v=2701030059";
+import { E, wood, jgPic, tilted, TILT } from "../looks.js?v=2701030059";
 const M = 88, T = 74, UX = 112.5, W = M*2+900;
 let uid = 0;
 export function makeJanggi(el, onPlay){ const id = "j"+(++uid), svg = E("svg", {class:"gb jb", viewBox:`0 0 ${W} ${W}`}, el);

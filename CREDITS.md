@@ -20,6 +20,7 @@
 | 장기 소리 (`janggi/sound`) | [TCHESS](https://github.com/sojourners/public-Xiangqi) | GPL-3.0. 뒤쪽 잡음을 잘라 냈습니다 |
 | 체스 판 초록 (`chess/boards/green.png`) | Lichess 제작자들, pirouetti ([lila](https://github.com/lichess-org/lila)) | AGPL-3.0-or-later. 크기를 줄였습니다 |
 | 체스 나무 판 여섯 개 (`chess/boards/*.jpg`) | 직접 만듦. 나뭇결은 [ambientCG](https://ambientcg.com) Wood026, Wood030, Wood060, Wood066, Wood093, Wood094, Wood095, Wood097 | 나뭇결은 CC0 1.0 |
+| 체스 테두리 판 (`chess/boards/t/*.webp`) | 직접 만듦. 나뭇결은 [ambientCG](https://ambientcg.com) Wood030, Wood060, Wood066, Wood093, Wood095 | 나뭇결은 CC0 1.0 |
 | 체스 기물 메리다 | Armando Hernandez Marroquin | GPLv2+ |
 | 체스 기물 카디널 | sadsnake1 | CC BY-NC-SA 4.0 |
 | 체스 기물 스탤리언 (`poly`) | Polyy.AI, 3D Chess Pieces Pack ([Staunton](https://github.com/youssefmohammed12/Staunton)에서 가져옴) | CC0 1.0. 비율을 바꿔 렌더링했습니다 |

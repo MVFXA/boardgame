@@ -110,7 +110,10 @@ html:not(.tall) .bd :is(.cg-wrap .cg-shapes,svg.ov){z-index:10}.wood .cg-wrap .c
 html{--mk:rgba(20,85,30,.5)}html.wood{--mk:rgba(62,140,62,.8)}
 .tall cg-board square.move-dest{background:radial-gradient(ellipse 17% 11.6% at center,var(--mk) 92%,transparent)}.tall cg-board square.oc.move-dest{background:radial-gradient(ellipse 48% 34.5% at center,transparent 85%,var(--mk) 88% 97%,transparent)}.tall cg-board square.move-dest:hover{background:radial-gradient(ellipse 46% 32% at center,var(--mk) 95%,transparent)}
 .tall cg-board square.selected{background:radial-gradient(ellipse 48% 34.5% at center,var(--mk) 95%,transparent)}.tall cg-board square.check{background:radial-gradient(ellipse 62% 48% at center,rgba(225,30,20,.95) 55%,rgba(225,30,20,.55) 72%,transparent)}
-.tall[data-game=chess] .play{padding-top:calc(var(--bs,616px)*.045 - 12px)}.tall #mb .bd{overflow:visible;margin-top:10px}.pks.piece [data-id=poly]{grid-column:1}@media(max-width:860px){.tall[data-game=chess] .play{padding-top:6px}}
+
+/* 실사 기물의 체스판: 테두리(.25칸)와 앞면(.34칸)까지 그려 둔 그림을 판 뒤에 깐다 */
+.tall .bd:has(>.cg-wrap){width:calc(100%*8/8.5);margin:2.941%;aspect-ratio:1}.tall .bd:has(>.cg-wrap)::before{content:"";position:absolute;z-index:-1;left:-3.125%;right:-3.125%;top:-3.125%;bottom:-7.375%;background-size:100% 100%;border-radius:4px;box-shadow:0 2px 4px rgba(45,25,5,.42),3px 11px 22px rgba(50,30,10,.34);pointer-events:none}.tall .bd cg-board{background:none!important;box-shadow:none;border-radius:0}
+.tall #mb .bd{overflow:visible;margin:14px 2.941% 20px}.pks.piece [data-id=poly]{grid-column:1}.tall .bd:has(>.cg-wrap) .bar{right:calc(-3.125% - 22px)}@media(max-width:860px){.tall .play>.bd:has(>.cg-wrap){margin-bottom:calc(2.941% + 14px)}.tall .bd:has(>.cg-wrap) .bar{right:0;bottom:calc(-7.375% - 13px)}.tall .play>.bd:has(.bar.on){margin-bottom:calc(2.941% + 30px)}}
 @media(max-width:860px){.gb{--th:7px}}.gb.tl{--sh:calc(var(--bs,616px)*var(--th)/100);overflow:visible;border-radius:0;box-shadow:0 calc(var(--sh) + 1px) 3px rgba(45,25,5,.42),3px calc(var(--sh) + 9px) 20px rgba(50,30,10,.34)}.gb.tl .ln{stroke-width:2.1;opacity:.86}@media(max-width:860px){.gb.tl{--sh:10px}}
 @media(prefers-reduced-motion:reduce){.gb .nw{animation:none}.jb .pc{transition:none}}
 /* 설정 칸 */
@@ -152,3 +155,4 @@ html{--mk:rgba(20,85,30,.5)}html.wood{--mk:rgba(62,140,62,.8)}
 @media(prefers-reduced-motion:reduce){.ring{animation:none}.bar i{transition:none}}
 
 @media(pointer:coarse){button{min-height:44px}.ib,.nav .ib{width:44px;min-width:44px}.ib.gh{width:34px;min-width:34px;min-height:38px}}
+.tall .bd cg-container{width:100%!important;height:100%!important}
