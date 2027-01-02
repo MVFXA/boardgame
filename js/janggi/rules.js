@@ -1,8 +1,8 @@
 /* 장기 규칙: 기물을 직접 움직여 보기 */
-import { rich, stoneSound } from "../common.js?v=2701022215";
-import { jgPic } from "../looks.js?v=2701022215";
-import { makeJanggi } from "./board.js?v=2701022215";
-import { parse, legal, reach, move, split, king, checkers } from "./logic.js?v=2701022215";
+import { rich, stoneSound } from "../common.js?v=2701022308";
+import { jgPic } from "../looks.js?v=2701022308";
+import { makeJanggi } from "./board.js?v=2701022308";
+import { parse, legal, reach, move, split, king, checkers } from "./logic.js?v=2701022308";
 const $ = s => document.querySelector(s), NEW = "rnba1abnr/4k4/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/4K4/RNBA1ABNR";
 /* f: 배치, solo: 초 기물만 마음대로 움직여 보기, duel: 번갈아 두기, goal: 둬 볼 수(all이면 어떤 수든), done: 둔 다음 글 */
 const R = [
@@ -25,7 +25,7 @@ const R = [
  {n:"점수", f:NEW, t:"기물마다 점수가 있어요. **차 13, 포 7, 마 5, 상 3, 사 3, 졸과 병 2**점이에요. 먼저 두는 초가 유리해서 한은 **덤 1.5점**을 더 받아요. 어느 쪽도 외통을 만들지 못하면 남은 기물의 점수를 더해서 비교해요."}]]];
 const ALL = R.flatMap(r => r[1]); let G = null, cur = null, g = {}, turn = "w", open = false, last = null;
 function arm(){ const c = turn==="w"; G.play(open ? turn : null, s => cur.solo ? reach(g, s) : legal(g, c, s).concat(s===king(g, c) && !checkers(g, c).length ? [s+s] : []).map(m => split(m)[1]).filter(t => cur.goal!=="all" || t!==s)); if(cur.sel && !last) G.pick(cur.sel); }
-function show(x){ cur = x; g = parse(x.f); turn = "w"; last = null; open = !!(x.solo || x.duel || x.goal); $("#jname").textContent = x.n; $("#jsay").innerHTML = rich(x.t); document.querySelectorAll("#jlist button").forEach((b, i) => b.classList.toggle("on", ALL[i]===x)); G.draw({g, marks:x.m}); arm(); }
+function show(x){ cur = x; g = parse(x.f); turn = "w"; last = null; open = !!(x.solo || x.duel || x.goal); $("#jname").textContent = x.n; $("#jsay").innerHTML = rich(x.t).replace("초록색이", '<span class="cg">초록색</span><span class="cb">파란색</span>이'); document.querySelectorAll("#jlist button").forEach((b, i) => b.classList.toggle("on", ALL[i]===x)); G.draw({g, marks:x.m}); arm(); }
 function play(m){ const [a, b] = split(m); if(Array.isArray(cur.goal) && !cur.goal.includes(m)){ G.draw({g, last, marks:cur.m}); return arm(); }
   stoneSound(); g = move(g, m); last = m; G.draw({g, last}); if(cur.goal){ open = false; $("#jsay").innerHTML = rich(cur.done); }
   if(cur.duel){ turn = turn==="w" ? "b" : "w"; if(!legal(g, turn==="w").length){ open = false; $("#jsay").innerHTML = rich(`**외통**이에요. ${turn==="w" ? "한" : "초"}이 이겼어요.`.replace("초이", "초가")); } } arm(); }

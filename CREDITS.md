@@ -14,6 +14,9 @@
 | 장기 기물 (`janggi/pieces/flat`) | Leo Ha (Yeo123), [Janggi.svg](https://commons.wikimedia.org/wiki/File:Janggi.svg) ([PyChess](https://github.com/gbtami/pychess-variants)에서 나눈 파일) | GFDL. 초 기물의 글자 색을 바꿨습니다 |
 | 바둑판·장기판 밝은 나무, 주황빛 나무, 짙은 참나무 (`boards`) | [PyChess](https://github.com/gbtami/pychess-variants), [Lishogi](https://github.com/WandererXII/lishogi) | AGPL-3.0-or-later. 줄을 지우고 나뭇결만 썼습니다 |
 | 바둑판·장기판 비자나무 (`boards/kaya.jpg`) | Joonas Pihlajamaa, [jGoBoard](https://github.com/jokkebk/jgoboard) ([BesoGo](https://github.com/yewang/besogo)에서 색을 바꾼 것) | CC BY-NC 4.0 |
+| 장기 기물 상아 초록·상아 파랑 (`janggi/pieces/ivory`, `ivoryb`) | 직접 만듦. 글자는 Leo Ha (Yeo123)의 [Janggi.svg](https://commons.wikimedia.org/wiki/File:Janggi.svg) | GFDL |
+| 바둑판·장기판 노란 판, 원목 (`boards/gold.jpg`, `log.jpg`) | 직접 만듦. 나뭇결은 [ambientCG](https://ambientcg.com) Wood021, Wood095 | 나뭇결은 CC0 1.0 |
+| 바둑돌 흑요석·백진주 (`go/stones/rb.webp`, `rw.webp`) | 직접 만듦 | GPL-3.0-or-later |
 | 바둑돌 조개·오석 (`go/stones`) | Andreas Tarnowsky, [go-assets](https://github.com/atarnowsky/go-assets) | CC BY-SA 4.0 |
 | 바둑돌 소리 (`go/sound`) | [Sabaki](https://github.com/SabakiHQ/Sabaki), Yichuan Shen | MIT. 크기와 음색을 바꿨습니다 |
 | 장기 소리 (`janggi/sound`) | [TCHESS](https://github.com/sojourners/public-Xiangqi) | GPL-3.0. 뒤쪽 잡음을 잘라 냈습니다 |
