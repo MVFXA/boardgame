@@ -53,8 +53,8 @@ cg-board square.good{background-color:rgba(60,160,70,.55)}
 .cg-wrap coords.ranks{left:auto;right:3px;top:3px;width:auto}
 .cg-wrap coords.files{left:4px;bottom:3px;height:auto;text-align:left;text-transform:none}
 .cg-wrap coords.ranks coord{transform:none}
-.cg-wrap coords.ranks:not(.black) coord:nth-child(odd),.cg-wrap coords.ranks.black coord:nth-child(even),.cg-wrap coords.files:not(.black) coord:nth-child(even),.cg-wrap coords.files.black coord:nth-child(odd){color:#a87650}
-.cg-wrap coords.ranks:not(.black) coord:nth-child(even),.cg-wrap coords.ranks.black coord:nth-child(odd),.cg-wrap coords.files:not(.black) coord:nth-child(odd),.cg-wrap coords.files.black coord:nth-child(even){color:#f0d9b5}
+.cg-wrap coords.ranks:not(.black) coord:nth-child(odd),.cg-wrap coords.ranks.black coord:nth-child(even),.cg-wrap coords.files:not(.black) coord:nth-child(even),.cg-wrap coords.files.black coord:nth-child(odd){color:var(--dk)}
+.cg-wrap coords.ranks:not(.black) coord:nth-child(even),.cg-wrap coords.ranks.black coord:nth-child(odd),.cg-wrap coords.files:not(.black) coord:nth-child(odd),.cg-wrap coords.files.black coord:nth-child(even){color:var(--lt)}
 /* 퍼즐 */
 .turn{display:flex;align-items:center;gap:12px;font-size:21px;font-weight:700;line-height:1.35}
 .turn i{width:22px;height:22px;border-radius:50%;border:1.5px solid #555;background:#fff;flex:none}.turn i.b{background:#222}
@@ -95,20 +95,23 @@ cg-board square.good{background-color:rgba(60,160,70,.55)}
 .gm{position:relative}.top .gm button{display:flex;align-items:center;gap:3px;color:var(--text);padding:0 6px 0 10px;margin:0 -6px 0 -10px}.top .gm .ic{width:18px;height:18px;color:var(--muted)}#gmList{position:absolute;left:-10px;top:calc(100% + 2px);background:#fff;border:1px solid var(--line);border-radius:11px;padding:6px;box-shadow:0 6px 22px rgba(60,45,20,.16);min-width:130px}#gmList a{display:block;padding:9px 12px;border-radius:7px;color:var(--text);text-decoration:none;font-size:17px}#gmList a:hover{background:var(--hover)}#gmList a.on{font-weight:700;color:var(--accent-d)}
 :root:not([data-game=chess]) .only-chess{display:none}
 /* 바둑판 */
-.gb{display:block;width:100%;height:100%;border-radius:5px;box-shadow:0 6px 18px rgba(60,40,15,.16);user-select:none;-webkit-tap-highlight-color:transparent}.gb .ln{stroke:#6b4f2a;stroke-width:2.4;fill:none}.gb .ln.e{stroke-width:4.6}.gb .st{fill:#6b4f2a}.gb .co{font:600 23px system-ui,sans-serif;fill:#8a6a3c;text-anchor:middle}
-.gb .sh{fill:rgba(60,35,5,.28)}.gb .sw{stroke:#b9b0a0;stroke-width:1.5}.gb .gh{opacity:.45;pointer-events:none}.gb .nw{animation:gs .16s ease-out}@keyframes gs{from{transform:scale(1.12);opacity:.3}}
+.gb{display:block;width:100%;height:100%;border-radius:4px;box-shadow:0 var(--th) 0 var(--s1),0 calc(var(--th) + 4px) 0 var(--s2),0 calc(var(--th) + 13px) 24px rgba(50,30,10,.34);--th:11px;user-select:none;-webkit-tap-highlight-color:transparent}.gb .ln{stroke:var(--ln);stroke-width:2.6;fill:none}.gb .ln.e{stroke-width:4.4}.gb .hl{transform:translate(2.6px,2.6px)}.gb .hl .ln{stroke:rgba(255,245,215,.5)}.gb .st{fill:var(--ln)}.gb .co{font:600 23px system-ui,sans-serif;fill:var(--ln);text-anchor:middle}
+.gb .sw{stroke:#b9b0a0;stroke-width:1.5}.gb .gh{opacity:.45;pointer-events:none}.gb .nw{animation:gs .16s ease-out}@keyframes gs{from{transform:scale(1.12);opacity:.3}}
 .gb .lm{fill:none;stroke-width:6}.gb .lm.b{stroke:#f4efe4}.gb .lm.w{stroke:#3a3632}
 .gb .mk{pointer-events:none}.gb .ri{fill:none;stroke:#2f7d32;stroke-width:8}.gb .ey{fill:rgba(47,125,50,.78)}.gb .cx{fill:none;stroke:#b8392a;stroke-width:10;stroke-linecap:round}.gb .li{fill:#1f6fd6}.gb .tb{fill:#2b2825}.gb .tw{fill:#fffdf8;stroke:#8d8475;stroke-width:2}
 .bk{display:inline-flex!important;align-items:center;gap:4px;padding-left:8px!important}:is(#gp,#jp){display:flex;flex-direction:column}:is(#gp,#jp).fix{max-height:var(--bs,616px)}:is(#gp,#jp) .turn{min-height:36px;gap:4px;white-space:nowrap}:is(#gp,#jp) .turn i{margin-right:8px}:is(#gp,#jp) .turn .rate{margin-right:10px}:is(#gp,#jp) .turn button.on{min-height:36px;padding:0 13px;font-size:14.5px;font-weight:600}
 @media(max-width:860px){:is(#gp,#jp).fix{max-height:none}:is(#gp,#jp) .turn{gap:2px;min-height:38px}}
 .turn i.cho{background:#006838;border-color:#006838}
 .jb{touch-action:manipulation}.jb .pc{transition:transform .2s ease-out}.jb .pc.dg{transition:none;cursor:grabbing}.jb image{pointer-events:none}.gb .lst{fill:rgba(120,135,10,.42)}.gb .ar{fill:none;stroke:#2f7d32;stroke-width:12;opacity:.88}.gb .dt{fill:#1f6fd6}.gb .sl{fill:none;stroke:#2f7d32;stroke-width:7}.gb .sd{fill:rgba(35,95,40,.6)}.gb .sc{fill:none;stroke:rgba(35,95,40,.6);stroke-width:9}
+@media(max-width:860px){.gb{--th:7px}}
 @media(prefers-reduced-motion:reduce){.gb .nw{animation:none}.jb .pc{transition:none}}
 /* 설정 칸 */
 .top #setBtn.on{background:var(--accent);color:#fff}
 #set{position:fixed;z-index:30;overflow-y:auto;overscroll-behavior:contain;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 22px 20px}
 .setting .side{visibility:hidden}
-#set .sh{margin:0;color:var(--muted);font-size:14px}
+#set h2{font-size:18px;margin:0}#set .only-chess h3{border:0;padding-top:0}#sndRow .ib{margin-top:4px}
+.pks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px -6px 0}.pks button{border:2px solid transparent;background:none;padding:5px 4px 6px;border-radius:10px;min-height:0;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:13px;line-height:1.3}.pks button:hover{background:var(--hover)}.pks button.sel{border-color:var(--accent);background:var(--soft);font-weight:600}
+.pks i{display:flex;align-items:center;justify-content:center;width:100%;height:46px;border-radius:6px}.pks.board i{box-shadow:inset 0 0 0 1px rgba(60,35,5,.18);background-position:center}.pks.piece i{background:#ead2a0}.pks i img{width:36px;height:36px}.pks i svg{height:38px}
 #set h3{font-size:14px;color:var(--muted);margin:16px 0 4px;padding-top:14px;border-top:1px solid var(--line)}
 #set .sr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:5px 0;flex-wrap:wrap}
 #set select{width:230px;max-width:100%;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px}

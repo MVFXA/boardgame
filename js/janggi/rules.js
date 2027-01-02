@@ -1,7 +1,8 @@
 /* 장기 규칙: 기물을 직접 움직여 보기 */
-import { rich, moveSound } from "../common.js?v=2701020935";
-import { makeJanggi, pic } from "./board.js?v=2701020935";
-import { parse, legal, reach, move, split, king, checkers } from "./logic.js?v=2701020935";
+import { rich, moveSound } from "../common.js?v=2701020947";
+import { jgPic } from "../looks.js?v=2701020947";
+import { makeJanggi } from "./board.js?v=2701020947";
+import { parse, legal, reach, move, split, king, checkers } from "./logic.js?v=2701020947";
 const $ = s => document.querySelector(s), NEW = "rnba1abnr/4k4/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/4K4/RNBA1ABNR";
 /* f: 배치, solo: 초 기물만 마음대로 움직여 보기, duel: 번갈아 두기, goal: 둬 볼 수(all이면 어떤 수든), done: 둔 다음 글 */
 const R = [
@@ -28,4 +29,4 @@ function show(x){ cur = x; g = parse(x.f); turn = "w"; last = null; open = !!(x.
 function play(m){ const [a, b] = split(m); if(Array.isArray(cur.goal) && !cur.goal.includes(m)){ G.draw({g, last, marks:cur.m}); return arm(); }
   moveSound(a!==b && g[b] ? "x" : ""); g = move(g, m); last = m; G.draw({g, last}); if(cur.goal){ open = false; $("#jsay").innerHTML = rich(cur.done); }
   if(cur.duel){ turn = turn==="w" ? "b" : "w"; if(!legal(g, turn==="w").length){ open = false; $("#jsay").innerHTML = rich(`**외통**이에요. ${turn==="w" ? "한" : "초"}이 이겼어요.`.replace("초이", "초가")); } } arm(); }
-export function openJgRules(){ if(!G){ G = makeJanggi($("#jrbd"), play); $("#jlist").innerHTML = R.map(([h, L]) => `<h3>${h}</h3>`+L.map(x => x.p ? `<button class="pcb"><img src="${pic(x.p)}" alt="">${x.n}</button>` : `<button>${x.n}</button>`).join("")).join(""); document.querySelectorAll("#jlist button").forEach((b, i) => { b.onclick = () => show(ALL[i]); }); $("#jagain").onclick = () => show(cur); } show(cur || ALL[0]); }
+export function openJgRules(){ if(!G){ G = makeJanggi($("#jrbd"), play); $("#jlist").innerHTML = R.map(([h, L]) => `<h3>${h}</h3>`+L.map(x => x.p ? `<button class="pcb"><img src="${jgPic(x.p)}" data-p="${x.p}" alt="">${x.n}</button>` : `<button>${x.n}</button>`).join("")).join(""); document.querySelectorAll("#jlist button").forEach((b, i) => { b.onclick = () => show(ALL[i]); }); $("#jagain").onclick = () => show(cur); addEventListener("look", e => { if(e.detail==="janggi") document.querySelectorAll("#jlist img").forEach(i => { i.src = jgPic(i.dataset.p); }); }); } show(cur || ALL[0]); }

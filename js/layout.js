@@ -1,5 +1,5 @@
 /* 판 크기 조절과 설정 칸 */
-import { store } from "./common.js?v=2701020935";
+import { store } from "./common.js?v=2701020947";
 const $ = s => document.querySelector(s), GAP = 34, PAD = 20, SIDE = 330, STEP = 80, MIN = 320, PULL = 18;
 const narrow = matchMedia("(max-width:860px)"), root = document.documentElement, top = $(".top");
 const f8 = n => Math.floor(n/8)*8;
@@ -32,7 +32,7 @@ document.querySelectorAll(".bd").forEach(bd => { const h = document.createElemen
 /* ---------- 설정 칸: 해설 자리를 잠깐 덮는다 ---------- */
 const set = $("#set"), btn = $("#setBtn");
 function place(){ if(set.hidden) return; const H = head(), bd = [...document.querySelectorAll(".bd")].find(b => b.offsetParent);
-  if(narrow.matches){ const b = bd ? bd.getBoundingClientRect().bottom+12 : 0, t = innerHeight-b>=300 && b>H ? b : H+10; Object.assign(set.style, {left:"12px", width:vw()-24+"px", top:t+"px", height:innerHeight-t-12+"px"}); return; }
+  if(narrow.matches){ const b = bd ? bd.getBoundingClientRect().bottom+20 : 0, t = innerHeight-b>=300 && b>H ? b : H+10; Object.assign(set.style, {left:"12px", width:vw()-24+"px", top:t+"px", height:innerHeight-t-12+"px"}); return; }
   const l = leftOf(size)+size+GAP, r = vw() - leftOf(size); Object.assign(set.style, {left:l+"px", width:r-l+"px", top:H+PAD+"px", height:Math.max(300, Math.min(size, innerHeight-H-PAD*2))+"px"}); }
 function toggle(on){ set.hidden = !on; btn.title = on ? "설정 닫기" : "설정"; btn.setAttribute("aria-label", btn.title); btn.classList.toggle("on", on); btn.setAttribute("aria-expanded", on); root.classList.toggle("setting", on); if(on){ place(); set.scrollTop = 0; } }
 btn.onclick = () => toggle(set.hidden);

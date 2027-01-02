@@ -1,18 +1,17 @@
 /* 장기판 그리기와 기물 옮기기. 초가 아래쪽 */
-import { at, xy, isCho, nameOf, king, checkers, split } from "./logic.js?v=2701020935";
-const NS = "http://www.w3.org/2000/svg", M = 88, T = 74, UX = 112.5, UY = 100, W = M*2+900;
-const E = (t, a, p) => { const e = document.createElementNS(NS, t); for(const k in a) e.setAttribute(k, a[k]); p?.append(e); return e; };
-const src = p => `janggi/pieces/${isCho(p) ? "c" : "h"}${p.toUpperCase()}.svg?v=2701020935`, px = s => { const [x, y] = xy(s); return [M+x*UX, T+(10-y)*UY]; };
-export const pic = src;
+import { at, xy, isCho, nameOf, king, checkers, split } from "./logic.js?v=2701020947";
+import { E, wood, jgPic } from "../looks.js?v=2701020947";
+const M = 88, T = 74, UX = 112.5, UY = 100, W = M*2+900;
+const px = s => { const [x, y] = xy(s); return [M+x*UX, T+(10-y)*UY]; };
 let uid = 0;
 export function makeJanggi(el, onPlay){ const id = "j"+(++uid), svg = E("svg", {class:"gb jb", viewBox:`0 0 ${W} ${W}`}, el);
-  E("defs", {}, svg).innerHTML = `<linearGradient id="${id}t" x2=".6" y2="1"><stop offset="0" stop-color="#ecca8d"/><stop offset="1" stop-color="#e2bb78"/></linearGradient><radialGradient id="${id}c"><stop offset="0" stop-color="#f00"/><stop offset=".45" stop-color="#e01500" stop-opacity=".85"/><stop offset="1" stop-color="#b00" stop-opacity="0"/></radialGradient><marker id="${id}a" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.6" markerHeight="3.6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2f7d32"/></marker>`;
+  E("defs", {}, svg).innerHTML = `<radialGradient id="${id}s"><stop offset="0" stop-color="#231200" stop-opacity=".6"/><stop offset=".72" stop-color="#231200" stop-opacity=".48"/><stop offset="1" stop-color="#231200" stop-opacity="0"/></radialGradient><radialGradient id="${id}c"><stop offset="0" stop-color="#f00"/><stop offset=".45" stop-color="#e01500" stop-opacity=".85"/><stop offset="1" stop-color="#b00" stop-opacity="0"/></radialGradient><marker id="${id}a" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.6" markerHeight="3.6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2f7d32"/></marker>`;
   const base = E("g", {}, svg), low = E("g", {}, svg), S = E("g", {}, svg), top = E("g", {}, svg), pick = E("g", {}, svg); let node = {}, cur = {}, side = null, dests = () => [], sel = null, drag = null, skip = false, auto = false;
-  E("rect", {width:W, height:W, fill:`url(#${id}t)`}, base); const R = M+900, B = T+900;
-  for(let i = 0; i<9; i++) E("path", {d:`M${M+i*UX} ${T}V${B}`, class:i%8 ? "ln" : "ln e"}, base); for(let i = 0; i<10; i++) E("path", {d:`M${M} ${T+i*UY}H${R}`, class:i%9 ? "ln" : "ln e"}, base);
-  for(const y of [T, T+7*UY]) E("path", {d:`M${M+3*UX} ${y}l${2*UX} ${2*UY}m0 ${-2*UY}l${-2*UX} ${2*UY}`, class:"ln"}, base);
-  for(let i = 0; i<9; i++) E("text", {x:M+i*UX, y:W-10, class:"co"}, base).textContent = "abcdefghi"[i]; for(let i = 1; i<11; i++) E("text", {x:W-18, y:T+(10-i)*UY+9, class:"co"}, base).textContent = i;
-  const put = (s, p) => { const g = E("g", {"data-k":s+p, class:"pc"}, S), w = p.toLowerCase()==="k" ? 130 : 111; E("image", {href:src(p), x:-w/2, y:-w/2+3, width:w, height:w}, g); const [x, y] = px(s); g.style.transform = `translate(${x}px,${y}px)`; return g; };
+  const R = M+900, B = T+900, paint = () => { const line = wood(svg, base, W, "janggi"); for(let i = 0; i<9; i++) line(`M${M+i*UX} ${T}V${B}`, i%8===0); for(let i = 0; i<10; i++) line(`M${M} ${T+i*UY}H${R}`, i%9===0);
+    for(const y of [T, T+7*UY]) line(`M${M+3*UX} ${y}l${2*UX} ${2*UY}m0 ${-2*UY}l${-2*UX} ${2*UY}`);
+    for(let i = 0; i<9; i++) E("text", {x:M+i*UX, y:W-10, class:"co"}, base).textContent = "abcdefghi"[i]; for(let i = 1; i<11; i++) E("text", {x:W-18, y:T+(10-i)*UY+9, class:"co"}, base).textContent = i; }; paint();
+  addEventListener("look", e => { if(e.detail!=="janggi") return; paint(); for(const s in node) node[s].querySelector("image").setAttribute("href", jgPic(cur[s])); });
+  const put = (s, p) => { const g = E("g", {"data-k":s+p, class:"pc"}, S), k = p.toLowerCase(), w = k==="k" ? 130 : 111; E("circle", {cx:5, cy:12, r:k==="k" ? 68 : k==="a" || k==="p" ? 43 : 58, fill:`url(#${id}s)`}, g); E("image", {href:jgPic(p), x:-w/2, y:-w/2+3, width:w, height:w}, g); const [x, y] = px(s); g.style.transform = `translate(${x}px,${y}px)`; return g; };
   /* marks: e9 동그라미, .e9 갈 수 있는 자리, xe9 못 가는 자리, a9-e9 화살표 */
   function draw({g, last, marks = []}){ unpick(); const gone = Object.keys(node).filter(s => cur[s]!==g[s]), come = Object.keys(g).filter(s => cur[s]!==g[s]), from = {}; for(const t of come){ const s = gone.find(a => cur[a]===g[t] && !from[a]); if(s) from[s] = t; }
     if(Object.keys(from).length>1){ S.innerHTML = ""; node = {}; for(const s in g) node[s] = put(s, g[s]); }
@@ -33,4 +32,3 @@ export function makeJanggi(el, onPlay){ const id = "j"+(++uid), svg = E("svg", {
   /* 고른 기물을 한 번 더 누르면 놓는다. 쉴 수 있을 때 궁이면 한 수 쉰다 */
   svg.addEventListener("click", e => { if(skip){ skip = false; return; } const s = hit(e); if(sel && s===sel) dests(s).includes(s) ? go(s) : unpick(); });
   return {draw, el, pick:s => { choose(s); auto = true; }, play:(c, f) => { side = c; dests = f || (() => []); unpick(); svg.style.cursor = ""; }}; }
-for(const p of "KRCNBAPkrcnbap") new Image().src = src(p);

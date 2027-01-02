@@ -1,5 +1,7 @@
 /* 버튼 그림 */
 export const IC = {
+  vol:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/></svg>',
+  mute:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5"/></svg>',
   prev:`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M14.5 7l-6 5 6 5z"/></svg>`,
   next:`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M9.5 7l6 5-6 5z"/></svg>`,
   flip:`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 19V5M4.5 8.5L8 5l3.5 3.5M16 5v14M12.5 15.5L16 19l3.5-3.5"/></svg>`,

@@ -1,6 +1,6 @@
 /* 같이 쓰는 것: 판, 소리, 저장, 설명 문장 */
-import { IC } from "./icons.js?v=2701020935";
-import { Chessground } from "../vendor/chessground.min.js?v=2701020935";
+import { IC } from "./icons.js?v=2701020947";
+import { Chessground } from "../vendor/chessground.min.js?v=2701020947";
 
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 export const rich = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
@@ -10,7 +10,7 @@ const KEY = "boardgame-chess";
 export const store = (() => { let d = {}; try { d = JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){}
   return { get:(k, v) => d[k] ?? v, set:(k, v) => { d[k] = v; try { localStorage.setItem(KEY, JSON.stringify(d)); } catch(e){} } }; })();
 
-/* 소리: 직접 고른 파일 두 개(움직이기, 잡기)만 쓴다. 파일은 이 브라우저에만 저장된다 */
+/* 소리: 전에 직접 넣어 둔 파일 두 개(움직이기, 잡기)만 쓴다. 이 브라우저에만 저장돼 있다 */
 let actx = null, on = store.get("sound", true); const buf = {};
 const mine = () => store.get("mySound", null);
 const decode = () => { const m = mine(); if(!m || !actx) return; for(const k of ["move","capture"]) if(!buf[k]){ const bin = atob(m[k]), u = new Uint8Array(bin.length); for(let i = 0; i<bin.length; i++) u[i] = bin.charCodeAt(i); buf[k] = "…"; actx.decodeAudioData(u.buffer).then(b => { buf[k] = b; }).catch(() => { buf[k] = null; }); } };
@@ -18,16 +18,9 @@ const unlock = () => { try { actx = actx || new AudioContext(); if(actx.state===
 ["pointerdown","keydown"].forEach(ev => document.addEventListener(ev, unlock, true));
 export function moveSound(san){ const b = buf[/x/.test(san) ? "capture" : "move"]; if(!on || !actx || !b || b==="…") return;
   const s = actx.createBufferSource(); s.buffer = b; s.connect(actx.destination); s.start(); }
-{ const b = document.getElementById("snd"), f = document.getElementById("sndFile"), n = document.getElementById("sndNew"), p = t => { b.textContent = !mine() ? "소리 넣기" : on ? "끄기" : "켜기"; n.hidden = !mine(); document.getElementById("sndS").textContent = t || (!mine() ? "넣은 소리가 없어요" : on ? "켜져 있어요" : "꺼져 있어요"); }; p(); n.onclick = () => f.click();
-  b.onclick = () => { if(!mine()) return f.click(); on = !on; store.set("sound", on); p(); if(on) setTimeout(() => moveSound("e4"), 80); };
-  const say = t => { p(t); setTimeout(() => p(), 3000); };
-  f.onchange = async () => { const L = [...f.files]; f.value = ""; if(L.length!==2) return say("파일 두 개를 함께 골라 주세요");
-    if(L.some(x => x.size>300000)) return say("파일이 너무 커요");
-    try { unlock(); const A = await Promise.all(L.map(async x => { const u = new Uint8Array(await x.arrayBuffer()); let t = ""; for(const c of u) t += String.fromCharCode(c); const d = await actx.decodeAudioData(u.buffer); return {n:x.name.toLowerCase(), d, t:btoa(t)}; }));
-      /* 이름에 capture가 있으면 잡는 소리, 없으면 긴 쪽이 잡는 소리 */
-      let c = A.findIndex(x => x.n.includes("capture")); if(c<0) c = A[0].d.duration > A[1].d.duration ? 0 : 1; const cap = A[c], mv = A[1-c];
-      store.set("mySound", {move:mv.t, capture:cap.t}); buf.move = mv.d; buf.capture = cap.d; on = true; store.set("sound", true); p(); moveSound("e4"); setTimeout(() => moveSound("exd5"), 500); }
-    catch(e){ say("소리 파일을 읽지 못했어요"); } }; }
+/* 소리 켜고 끄기. 저장된 소리가 없는 기기에서는 단추도 숨긴다 */
+{ const b = document.getElementById("snd"), p = () => { b.innerHTML = on ? IC.vol : IC.mute; b.title = on ? "소리 끄기" : "소리 켜기"; b.setAttribute("aria-label", b.title); }; document.getElementById("sndRow").hidden = !mine(); p();
+  b.onclick = () => { on = !on; store.set("sound", on); p(); if(on) setTimeout(() => moveSound("e4"), 80); }; }
 
 /* 판 */
 export const animMs = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 220;

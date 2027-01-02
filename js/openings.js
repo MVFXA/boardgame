@@ -1,5 +1,5 @@
 /* 전략: 오프닝을 직접 두면서 익히기 */
-import { makeBoard, destsOf, colorOf, esc, copy, moveSound } from "./common.js?v=2701020935";
+import { makeBoard, destsOf, colorOf, esc, copy, moveSound } from "./common.js?v=2701020947";
 /* 수마다 설명: [문장, 판 표시]. 표시: a>b! 노림, a>b 지킴, a>b~ 앞으로 갈 길, a>b* 뒤 기물까지 봄, 칸=이름표 */
 const NOTES = {
 "e4":[["폰을 두 칸 밀어 가운데를 먼저 차지해요.","e4=가운데"],["이 폰이 비켜 주면서 뒤에 있던 비숍과 퀸이 나올 길도 한 번에 열려요.","f1>c4~,d1>g4~"]],
@@ -345,7 +345,7 @@ const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 const MINI = {sicilian:2, italian:5, qg:3, london:3, carokann:2, french:2, scandi:2, ruylopez:5, kid:4, traps:5};
 function mini(o){ const l = o.lines[0], st = l.steps[(MINI[o.id]||4)-1], P = posOf(st.fen), f = o.side==="b"; let s = "";
   for(let y=0;y<8;y++) for(let x=0;x<8;x++){ const c = f ? 7-x : x, r = f ? y : 7-y, q = FILES[c]+(r+1), d = (c+r)%2===0, hit = q===st.from || q===st.to;
-    s += `<rect x="${x*20}" y="${y*20}" width="20.2" height="20.2" fill="${hit ? (d ? "#aaa23b" : "#cdd16f") : d ? "#b58863" : "#f0d9b5"}"/>`; if(P[q]) s += `<image href="${PIECE[P[q]]}" x="${x*20}" y="${y*20}" width="20" height="20"/>`; }
+    s += `<rect x="${x*20}" y="${y*20}" width="20.2" height="20.2" style="fill:var(${d ? "--dk" : "--lt"})"/>`; if(hit) s += `<rect x="${x*20}" y="${y*20}" width="20.2" height="20.2" fill="rgba(155,199,0,.41)"/>`; if(P[q]) s += `<image href="${PIECE[P[q]]}" x="${x*20}" y="${y*20}" width="20" height="20"/>`; }
   return `<svg class="mini" viewBox="0 0 160 160" aria-hidden="true">${s}</svg>`; }
 function home(){
   $("#home2").hidden = false; $("#study").hidden = true;
