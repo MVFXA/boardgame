@@ -1,9 +1,9 @@
 /* 설정 칸 내용: 지금 보는 게임 것만 보여 준다 */
-import { esc } from "./common.js?v=2701021004";
-import { LOOKS, look, pick, chessPic, jgPic, stone, stoneDefs, E } from "./looks.js?v=2701021004";
+import { esc } from "./common.js?v=2701021008";
+import { LOOKS, look, pick, chessPic, jgPic, stone, stoneDefs, E } from "./looks.js?v=2701021008";
 const $ = s => document.querySelector(s), A = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
 const INFO = { chess:["체스", "기물", [`퍼즐: ${A("https://database.lichess.org/#puzzles", "Lichess 퍼즐 데이터베이스")}`, `판과 기물: ${A("https://github.com/lichess-org/lila", "Lichess")}, ${A("https://github.com/lichess-org/chessground", "chessground")}`]],
-  go:["바둑", "돌", [`퍼즐: ${A("https://gogameguru.com/", "Go Game Guru")} (안영길 8단, David Ormerod)`, `판: ${A("https://github.com/gbtami/pychess-variants", "PyChess")}, ${A("https://github.com/jokkebk/jgoboard", "jGoBoard")}`, `조개·오석 돌: ${A("https://github.com/atarnowsky/go-assets", "Andreas Tarnowsky")}`]],
+  go:["바둑", "돌", [`퍼즐: ${A("https://gogameguru.com/", "Go Game Guru")} (안영길 8단, David Ormerod)`, `판: ${A("https://github.com/gbtami/pychess-variants", "PyChess")}, ${A("https://github.com/jokkebk/jgoboard", "jGoBoard")}`, `조개·오석 돌: ${A("https://github.com/atarnowsky/go-assets", "Andreas Tarnowsky")}`, `소리: ${A("https://github.com/SabakiHQ/Sabaki", "Sabaki")}`]],
   janggi:["장기", "기물", [`퍼즐: ${A("https://github.com/leskhe0520/janggi", "leskhe0520/janggi")}`, `기물: ${A("https://github.com/Kadagaden/chess-pieces", "Kadagaden")}`, `판: ${A("https://github.com/gbtami/pychess-variants", "PyChess")}, ${A("https://github.com/jokkebk/jgoboard", "jGoBoard")}`]] };
 const two = (a, b) => `<img src="${a}" alt=""><img src="${b}" alt="">`;
 function face(g, k, x){ if(k==="board") return `<i style="background:${x.img ? `url(${x.img}) 0 0/${g==="chess" ? "400%" : "cover"}` : `conic-gradient(${x.dk} 25%,${x.lt} 0 50%,${x.dk} 0 75%,${x.lt} 0)`}"></i>`; if(g==="chess") return `<i>${two(chessPic("N", x.id), chessPic("n", x.id))}</i>`; if(g==="janggi") return `<i>${two(jgPic("R", x.id), jgPic("n", x.id))}</i>`; return `<i data-st="${x.id}"></i>`; }

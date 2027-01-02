@@ -96,7 +96,7 @@ cg-board square.good{background-color:rgba(60,160,70,.55)}
 :root:not([data-game=chess]) .only-chess{display:none}
 /* 바둑판 */
 .gb{display:block;width:100%;height:100%;border-radius:4px;box-shadow:0 var(--th) 0 var(--s1),0 calc(var(--th) + 4px) 0 var(--s2),0 calc(var(--th) + 13px) 24px rgba(50,30,10,.34);--th:11px;user-select:none;-webkit-tap-highlight-color:transparent}.gb .ln{stroke:var(--ln);stroke-width:2.6;fill:none}.gb .ln.e{stroke-width:4.4}.gb .hl{transform:translate(2.6px,2.6px)}.gb .hl .ln{stroke:rgba(255,245,215,.5)}.gb .st{fill:var(--ln)}.gb .co{font:600 23px system-ui,sans-serif;fill:var(--ln);text-anchor:middle}
-.gb .sw{stroke:#b9b0a0;stroke-width:1.5}.gb .gh{opacity:.45;pointer-events:none}.gb .nw{animation:gs .16s ease-out}@keyframes gs{from{transform:scale(1.12);opacity:.3}}
+.gb .sw{stroke:#8f8a82;stroke-width:1.6}.gb .gh{opacity:.45;pointer-events:none}.gb .nw{animation:gs .16s ease-out}@keyframes gs{from{transform:scale(1.12);opacity:.3}}
 .gb .lm{fill:none;stroke-width:6}.gb .lm.b{stroke:#f4efe4}.gb .lm.w{stroke:#3a3632}
 .gb .mk{pointer-events:none}.gb .ri{fill:none;stroke:#2f7d32;stroke-width:8}.gb .ey{fill:rgba(47,125,50,.78)}.gb .cx{fill:none;stroke:#b8392a;stroke-width:10;stroke-linecap:round}.gb .li{fill:#1f6fd6}.gb .tb{fill:#2b2825}.gb .tw{fill:#fffdf8;stroke:#8d8475;stroke-width:2}
 .bk{display:inline-flex!important;align-items:center;gap:4px;padding-left:8px!important}:is(#gp,#jp){display:flex;flex-direction:column}:is(#gp,#jp).fix{max-height:var(--bs,616px)}:is(#gp,#jp) .turn{min-height:36px;gap:4px;white-space:nowrap}:is(#gp,#jp) .turn i{margin-right:8px}:is(#gp,#jp) .turn .rate{margin-right:10px}:is(#gp,#jp) .turn button.on{min-height:36px;padding:0 13px;font-size:14.5px;font-weight:600}

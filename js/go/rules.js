@@ -1,7 +1,7 @@
 /* 바둑 규칙: 작은 판에서 직접 둬 보기 */
-import { rich, moveSound } from "../common.js?v=2701021004";
-import { makeGo } from "./board.js?v=2701021004";
-import { put, stones, group, other } from "./logic.js?v=2701021004";
+import { rich, stoneSound } from "../common.js?v=2701021008";
+import { makeGo } from "./board.js?v=2701021008";
+import { put, stones, group, other } from "./logic.js?v=2701021008";
 const $ = s => document.querySelector(s);
 /* n: 판 크기, goal: 둬 볼 자리(no면 못 두는 자리), done: 둔 다음 글, dm: 둔 다음 표시, free: 번갈아 계속 두기, then: 이어서 해 볼 것 */
 const R = [
@@ -27,6 +27,6 @@ function show(x){ cur = x; step = x; st = stones(x.b, x.w); turn = x.turn || "b"
 function arm(){ const can = step && (step.free || step.goal); G.play(can ? turn : null, p => step.free ? !st[p] : step.goal.includes(p)); }
 function play(p){ if(!step) return; if(!step.free && !step.goal.includes(p)) return; const r = put(st, p, turn, cur.N, ko);
   if(r.no){ if(step.no){ $("#gsay").innerHTML = rich(step.done); G.draw({st, marks:["x"+p, ...(cur.m || []).filter(m => m.slice(1)!==p)]}); step = null; arm(); } return; }
-  st = r.st; ko = r.ko; moveSound(r.cap.length ? "x" : ""); G.draw({st, last:p}); if(step.free){ turn = other(turn); return arm(); }
+  st = r.st; ko = r.ko; stoneSound(); G.draw({st, last:p}); if(step.free){ turn = other(turn); return arm(); }
   $("#gsay").innerHTML = rich(step.done); step = step.then || null; if(step) turn = step.turn || turn; arm(); }
 export function openGoRules(){ if(!G){ G = makeGo($("#grbd"), play); $("#glist").innerHTML = R.map(([h, L]) => `<h3>${h}</h3>`+L.map(x => `<button>${x.n}</button>`).join("")).join(""); document.querySelectorAll("#glist button").forEach((b, i) => { b.onclick = () => show(ALL[i]); }); $("#gagain").onclick = () => show(cur); } show(cur || ALL[0]); }

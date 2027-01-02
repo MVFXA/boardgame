@@ -1,6 +1,6 @@
 /* 바둑·장기가 같이 쓰는 해설: 한 문장씩 넘기기, 다른 수 보기 */
-import { rich, esc, copy, moveSound } from "./common.js?v=2701021004";
-import { IC } from "./icons.js?v=2701021004";
+import { rich, esc, copy, moveSound } from "./common.js?v=2701021008";
+import { IC } from "./icons.js?v=2701021008";
 const $ = s => document.querySelector(s);
 export const ib = (id, ic, t) => `<button class="ib gh" id="${id}" aria-label="${t}" title="${t}">${IC[ic]}</button>`;
 /* o: id 단추 이름 앞 글자, x 해설 줄거리, lv 난이도, scenes(수순), draw(장면, 표시), gloss, name(수, 차례), peek(수) 다른 수 단추의 표시, ask(줄거리) 복사할 글, next, again */
@@ -11,7 +11,7 @@ export function explain(el, o){ const I = o.id, q$ = s => $("#"+I+s), on = (s, f
   const list = () => br ? [[pre(br), null, ""], ...o.x[br].s] : main.s, lane = i => (i ? '<em>다르게 둘 때</em> ' : "")+o.x[i].m.split(" ").map((p, j) => `<span data-n="${j+1}">${o.name(p, j, S[i])}</span>`).join(" ");
   { let h = 0; o.x.forEach((_, i) => { mv.innerHTML = lane(i); h = Math.max(h, mv.offsetHeight); }); mv.style.minHeight = h+"px"; }
   const view = d => o.draw(S[br][list()[k][0]], d ? d.split(",") : []);
-  const draw = snd => { const Q = list(), [p,, d] = Q[k], s = S[br][p], j = br ? k-1 : k; if(snd && s.last && Q[k-1]?.[0]!==p) moveSound(s.x ? "x" : ""); view(d);
+  const draw = snd => { const Q = list(), [p,, d] = Q[k], s = S[br][p], j = br ? k-1 : k; if(snd && s.last && Q[k-1]?.[0]!==p) (o.sound || moveSound)(s.x ? "x" : ""); view(d);
     X$.forEach((e, i) => e.classList.toggle("now", i===br)); el.querySelectorAll(".sg").forEach(e => e.classList.remove("on", "bo")); const b = X$[br].querySelectorAll(".sg")[Math.max(0, j)]; b.classList.add("bo"); if(j>=0) b.classList.add("on"); { const t = q$("t"); if(t.scrollHeight>t.clientHeight) b.scrollIntoView({block:"nearest"}); }
     mv.querySelectorAll("[data-n]").forEach(e => e.classList.toggle("cur", +e.dataset.n===p)); opt?.classList.toggle("in", !!br); q$("Cnt").textContent = `${k+1} / ${Q.length}`; q$("Prev").disabled = !k; q$("Next").disabled = k===Q.length-1; };
   const enter = i => { br = i; mv.innerHTML = lane(i); mv.querySelectorAll("[data-n]").forEach(e => { e.onclick = () => { clearTimeout(lead); const q = list().findIndex(z => z[0]===+e.dataset.n && z[1]!==null); if(q>=0){ k = q; draw(true); } }; }); };
