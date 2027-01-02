@@ -1,6 +1,6 @@
 /* 같이 쓰는 것: 판, 소리, 저장, 설명 문장 */
-import { IC } from "./icons.js?v=2701021022";
-import { Chessground } from "../vendor/chessground.min.js?v=2701021022";
+import { IC } from "./icons.js?v=2701021907";
+import { Chessground } from "../vendor/chessground.min.js?v=2701021907";
 
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 export const rich = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
@@ -16,7 +16,7 @@ const mine = () => store.get("mySound", null);
 const decode = () => { const m = mine(); if(!m || !actx) return; for(const k of ["move","capture"]) if(!buf[k]){ const bin = atob(m[k]), u = new Uint8Array(bin.length); for(let i = 0; i<bin.length; i++) u[i] = bin.charCodeAt(i); buf[k] = "…"; actx.decodeAudioData(u.buffer).then(b => { buf[k] = b; }).catch(() => { buf[k] = null; }); } };
 /* 바둑돌 놓는 소리. 고른 종류마다 다섯 개씩 있다. 바둑을 열면 미리 받아 두고, 둘 때마다 바로 앞과 다른 것을 낸다 */
 const isGo = () => document.documentElement.dataset.game==="go"; let raw = null, clicks = [], lastC = -1, kind = "";
-const stones = () => { const k = store.get("look", {})["go-sound"] || "soft"; if(k!==kind){ kind = k; raw = null; clicks = []; } raw ??= [0,1,2,3,4].map(i => fetch(`go/sound/${k}${i}.mp3`).then(r => r.arrayBuffer()).catch(() => null)); if(actx && !clicks.length) clicks = raw.map(p => p.then(b => b && actx.decodeAudioData(b)).catch(() => null)); };
+const stones = () => { const k = store.get("look", {})["go-sound"]==="faint" ? "faint" : "soft"; if(k!==kind){ kind = k; raw = null; clicks = []; } raw ??= [0,1,2,3,4].map(i => fetch(`go/sound/${k}${i}.mp3`).then(r => r.arrayBuffer()).catch(() => null)); if(actx && !clicks.length) clicks = raw.map(p => p.then(b => b && actx.decodeAudioData(b)).catch(() => null)); };
 export async function stoneSound(test){ const hear = test==="test"; if(!on && !hear || !actx) return; stones(); let i; do i = Math.floor(Math.random()*5); while(i===lastC); lastC = i; const t = performance.now(), b = await clicks[i]; if(!b || performance.now()-t>(hear ? 2000 : 250)) return; const s = actx.createBufferSource(); s.buffer = b; s.connect(actx.destination); s.start(); }
 const unlock = () => { try { actx = actx || new AudioContext(); if(actx.state==="suspended") actx.resume(); decode(); if(isGo()) stones(); } catch(e){} };
 ["pointerdown","keydown"].forEach(ev => document.addEventListener(ev, unlock, true));
