@@ -1,5 +1,5 @@
 /* 게임마다 고르는 판과 기물. 고른 것은 이 브라우저에 저장된다 */
-import { store } from "./common.js?v=2701022152";
+import { store } from "./common.js?v=2701022159";
 const WOOD = [["pale","밝은 나무","#4b3c1e","#bd9f62","#8d7340"],["kaya","비자나무","#4a3314","#b98a3c","#8a6224"],["warm","주황빛 나무","#43260a","#b9762e","#875019"],["oak","짙은 참나무","#2a1a0a","#77522a","#50351a"]].map(([id, n, ln, s1, s2]) => ({id, n, ln, s1, s2, img:`boards/${id}.jpg`}));
 const CB = [["brown","갈색","","#f0d9b5","#b58863"],["green","초록","green.png","#ffffdd","#86a666"],["walnut","호두나무","walnut.jpg","#dfbb8a","#8f5c3b"],["mahogany","마호가니","mahogany.jpg","#d8ae7c","#7b3b29"],["maple","단풍나무","maple.jpg","#e0be92","#b46f3c"],["maple2","붉은 단풍나무","maple2.jpg","#dec197","#a77255"],["wood","나무","wood.jpg","#d7a15b","#9a5823"],["wood4","짙은 나무","wood4.jpg","#c09e69","#865b36"]].map(([id, n, f, lt, dk]) => ({id, n, lt, dk, img:f && "chess/boards/"+f}));
 const list = L => L.map(([id, n]) => ({id, n}));
@@ -18,7 +18,7 @@ const REAL = ["poly","clarke","ph","bw"]; export const isReal = id => REAL.inclu
 export const chessPic = (p, id = look("chess", "piece").id) => id==="cburnett" ? BASE[p] : `chess/pieces/${id}/${p===p.toUpperCase() ? "w" : "b"}${p.toUpperCase()}${REAL.includes(id) ? "i.webp" : ".svg"}`;
 function chess(){ const B = look("chess", "board"), P = look("chess", "piece").id, old = new Map(Object.entries(window.PIECE).map(([p, u]) => [u, p])); window.PIECE = Object.fromEntries(Object.keys(BASE).map(p => [p, chessPic(p, P)]));
   css.textContent = `:root{--lt:${B.lt};--dk:${B.dk}}`+(B.img ? `.bd cg-board{background-image:url(${B.img})}` : "")+(P==="cburnett" ? "" : Object.entries(ROLE).map(([p, r]) => [["white", p], ["black", p.toLowerCase()]].map(([c, q]) => `.cg-wrap piece.${r}.${c}{background-image:url(${chessPic(q, P).replace("i.webp", ".webp")})}`).join("")).join(""));
-  const was = document.documentElement.classList.contains("tall"); document.documentElement.classList.toggle("tall", isReal(P)); if(was!==isReal(P)) dispatchEvent(new Event("resize"));
+  const was = document.documentElement.classList.contains("tall"); document.documentElement.classList.toggle("tall", isReal(P)); document.documentElement.classList.toggle("wood", !["brown", "green"].includes(B.id)); if(was!==isReal(P)) dispatchEvent(new Event("resize"));
   /* 이미 그려진 작은 그림들 */
   for(const [q, a] of [["#v-rules img", "src"], ["#open image", "href"]]) document.querySelectorAll(q).forEach(e => { const p = old.get(e.getAttribute(a)); if(p) e.setAttribute(a, PIECE[p]); }); }
 chess();

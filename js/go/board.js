@@ -1,6 +1,6 @@
 /* 바둑판 그리기. view: 보여 줄 부분(왼쪽 줄, 아래 줄, 줄 수). 잘린 쪽은 줄이 끝까지 이어져 보인다 */
-import { COL, at, xy } from "./logic.js?v=2701022152";
-import { E, wood, stone, stoneDefs } from "../looks.js?v=2701022152";
+import { COL, at, xy } from "./logic.js?v=2701022159";
+import { E, wood, stone, stoneDefs } from "../looks.js?v=2701022159";
 const U = 100, M = 88;
 let uid = 0;
 export function makeGo(el, onPlay){ const id = "g"+(++uid), svg = E("svg", {class:"gb"}, el); let N = 19, V = {x:0, y:0, n:19}, turn = null, ok = () => true, shown = null;

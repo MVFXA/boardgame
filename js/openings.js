@@ -1,5 +1,5 @@
 /* 전략: 오프닝을 직접 두면서 익히기 */
-import { makeBoard, destsOf, colorOf, esc, copy, moveSound } from "./common.js?v=2701022152";
+import { makeBoard, destsOf, colorOf, esc, copy, moveSound } from "./common.js?v=2701022159";
 /* 수마다 설명: [문장, 판 표시]. 표시: a>b! 노림, a>b 지킴, a>b~ 앞으로 갈 길, a>b* 뒤 기물까지 봄, 칸=이름표 */
 const NOTES = {
 "e4":[["폰을 두 칸 밀어 가운데를 먼저 차지해요.","e4=가운데"],["이 폰이 비켜 주면서 뒤에 있던 비숍과 퀸이 나올 길도 한 번에 열려요.","f1>c4~,d1>g4~"]],
@@ -380,23 +380,26 @@ function draw(fen, opt={}){
   if(opt.ring){ const [x,y] = xy(opt.ring); h += `<rect class="ring" x="${x-45}" y="${y-45}" width="90" height="90" rx="6" fill="rgba(47,158,68,.18)" stroke="#2f9e44" stroke-width="8"/>`; }
   if(opt.arrow){ const [x1,y1]=xy(opt.arrow[0]), [x2,y2]=xy(opt.arrow[1]), d=Math.hypot(x2-x1,y2-y1), ux=(x2-x1)/d, uy=(y2-y1)/d;
     h += `<line x1="${x1+ux*20}" y1="${y1+uy*20}" x2="${x2-ux*38}" y2="${y2-uy*38}" stroke="rgba(95,190,80,.9)" stroke-width="15" stroke-linecap="round" marker-end="url(#ohg)"/>`; }
-  B.svg.innerHTML = h + `<g id="mk">${markSvg(opt.marks || [])}</g>`; B.svg.style.visibility = "";
+  B.svg.innerHTML = h + `<g id="mk">${markSvg(opt.marks || [])}</g>`; B.svg.style.visibility = ""; lift();
 }
 
 /* ---------- 설명과 판 표시 ---------- */
 const MCOL = {"!":["#f08c00","ho"], "*":["#f08c00","ho"], "":["#3c8cff","hb"], "~":["#4f9f3f","hg"]};
-function markSvg(marks){
+/* 글자 이름표는 기물에 가리지 않게 맨 위 층으로 옮긴다 */
+let lay = null;
+function lift(){ if(!lay){ lay = B.svg.cloneNode(false); lay.classList.add("tags"); B.el.append(lay); } lay.style.opacity = 1; lay.replaceChildren(...B.svg.querySelectorAll(".tg")); }
+function markSvg(marks){ const tall = document.documentElement.classList.contains("tall");
   const small = $("#board").clientWidth < 440, fs = small ? 32 : 25, H = fs*1.45, used = []; let arrows = "", tags = "";
   for(const m of marks){
     if(m[2]===">"){ const [x1,y1] = xy(m.slice(0,2)), [x2,y2] = xy(m.slice(3,5)), t = m[5]||"", [c,h] = MCOL[t], d = Math.hypot(x2-x1,y2-y1), ux = (x2-x1)/d, uy = (y2-y1)/d;
       arrows += `<line x1="${x1+ux*22}" y1="${y1+uy*22}" x2="${x2-ux*36}" y2="${y2-uy*36}" stroke="${c}" stroke-opacity=".85" stroke-width="13" ${t==="~" ? 'stroke-dasharray="20 13"' : 'stroke-linecap="round"'} marker-end="url(#o${h})"/>`; }
     else { const [x,y] = xy(m.slice(0,2)), t = m[2]==="=" ? m.slice(3) : "";
       arrows += `<rect x="${x-46}" y="${y-46}" width="92" height="92" fill="none" stroke="#fff" stroke-width="7"/><rect x="${x-46}" y="${y-46}" width="92" height="92" fill="none" stroke="#7a4bd0" stroke-width="4.5"/>`;
-      if(t){ const w = [...t].reduce((a,ch) => a + (ch===" " ? .3 : .95), .9)*fs, tx = Math.max(w/2+2, Math.min(798-w/2, x)); let ty = y-50;
+      if(t){ const w = [...t].reduce((a,ch) => a + (ch===" " ? .3 : .95), .9)*fs, tx = Math.max(w/2+2, Math.min(798-w/2, x)); let ty = y+(tall ? 52 : -50); if(ty>800-H/2) ty = 798-H/2;
         if(ty<H/2 || used.some(u => Math.abs(u[1]-ty)<H && Math.abs(u[0]-tx)<(u[2]+w)/2)) ty = y+50-H/2; if(ty<H/2) ty = H/2+2; used.push([tx,ty,w]);
         tags += `<rect x="${tx-w/2}" y="${ty-H/2}" width="${w}" height="${H}" rx="8" fill="#5a2fb0"/><text x="${tx}" y="${ty+1}" font-size="${fs}" font-weight="700" fill="#fff" text-anchor="middle" dominant-baseline="central">${esc(t)}</text>`; } }
   }
-  return arrows + tags;
+  return arrows + `<g class="tg">${tags}</g>`;
 }
 
 /* ---------- 두면서 배우기 ----------
@@ -444,5 +447,5 @@ function moved(from, to){ const s = L.steps[ply]; if(!mine()) return drawBoard()
 
 $("#copyO").onclick = e => copy(e.target, `[체스 오프닝] ${O.name} (${O.en}) - ${L.name}\n수순: ${L.steps.map(s => s.label).join(" ")}\n지금 보는 수: ${ply ? L.steps[ply-1].label : "시작 위치"}\nFEN: ${fenAt(ply)}\n\n질문: `);
 
-export function openOpenings(h){ if(!B) B = makeBoard($("#board"), {drawable:{enabled:false}, movable:{free:false, showDests:true, events:{after:moved}}, events:{select:() => { if(mine()){ const k = B.svg.querySelector("#mk"); if(k) k.style.opacity = B.cg.state.selected ? 0 : 1; } }}});
+export function openOpenings(h){ if(!B) B = makeBoard($("#board"), {drawable:{enabled:false}, movable:{free:false, showDests:true, events:{after:moved}}, events:{select:() => { if(mine()){ const k = B.svg.querySelector("#mk"); if(k) k.style.opacity = B.cg.state.selected ? 0 : 1; if(lay) lay.style.opacity = B.cg.state.selected ? 0 : 1; } }}});
   h.startsWith("o-") ? openOp(h.slice(2)) : home(); }

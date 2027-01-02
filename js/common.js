@@ -1,6 +1,6 @@
 /* 같이 쓰는 것: 판, 소리, 저장, 설명 문장 */
-import { IC } from "./icons.js?v=2701022152";
-import { Chessground } from "../vendor/chessground.min.js?v=2701022152";
+import { IC } from "./icons.js?v=2701022159";
+import { Chessground } from "../vendor/chessground.min.js?v=2701022159";
 
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 export const rich = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
@@ -28,11 +28,27 @@ export function moveSound(san){ const b = buf[/x/.test(san) ? "capture" : "move"
   b.onclick = () => { on = !on; store.set("sound", on); p(); if(on) setTimeout(() => files() ? stoneSound() : moveSound("e4"), 80); }; }
 
 /* 판 */
+/* 실사 기물일 때의 원과 화살표: 판 바닥에 놓인 것처럼 기물 아래에 그리고, 기물에 가린 부분은 옅게 비친다 */
+const NS = "http://www.w3.org/2000/svg", TINT = {"#15781B":"#3fa648", "#e07b00":"#f08a1c", "#1f6fd6":"#3d86e8", "#882020":"#d2453c"};
+const foot = (ux, uy) => 1/Math.hypot(ux/.42, uy/.3);
+function floorMarks(w, cg, el){
+  const [lo, hi] = ["lo", "hi"].map(c => { const s = document.createElementNS(NS, "svg"); s.setAttribute("viewBox", "0 0 8 8"); s.classList.add("fl", c); el.append(s); return s; });
+  const at = k => { const x = k.charCodeAt(0)-97, y = k[1]-1; return cg.state.orientation==="black" ? [7.5-x, y+.5] : [x+.5, 7.5-y]; };
+  const arrow = (o, d, c) => { const [x1, y1] = at(o), [x2, y2] = at(d), L = Math.hypot(x2-x1, y2-y1), ux = (x2-x1)/L, uy = (y2-y1)/L, r = foot(ux, uy), P = cg.state.pieces; let s = P.has(o) ? r-.06 : .1, e = L-(P.has(d) ? r : .08); const lack = .5-(e-s); if(lack>0){ s -= lack*.6; e += lack*.4; }
+    const q = (a, b) => `${(x1+ux*a-uy*b).toFixed(3)} ${(y1+uy*a+ux*b).toFixed(3)}`, n = e-.32, t = .062, h = .17;
+    return `<path d="M${q(s,-t)}L${q(n,-t)}L${q(n,-h)}L${q(e,0)}L${q(n,h)}L${q(n,t)}L${q(s,t)}Z" fill="${c}" stroke="${c}"/>`; };
+  function draw(){ let a = "", b = ""; if(document.documentElement.classList.contains("tall")){ const D = cg.state.drawable; for(const s of [...D.autoShapes, ...D.shapes, ...(D.current ? [D.current] : [])]){ const c0 = D.brushes[s.brush]?.color; if(!c0) continue; const c = TINT[c0] || c0;
+      if(s.dest && s.dest!==s.orig){ const p = arrow(s.orig, s.dest, c); a += p; b += p; } else { const [x, y] = at(s.orig); a += `<ellipse cx="${x}" cy="${y}" rx=".445" ry=".318" fill="${c}" fill-opacity=".22" stroke="${c}" stroke-width=".06"/>`; } } }
+    if(lo.innerHTML!==a) lo.innerHTML = a; if(hi.innerHTML!==b) hi.innerHTML = b; }
+  let t = 0; const soon = () => { cancelAnimationFrame(t); t = requestAnimationFrame(draw); };
+  new MutationObserver(soon).observe(w, {childList:true, subtree:true}); addEventListener("look", soon); soon();
+}
 export const animMs = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 220;
 export function makeBoard(el, cfg = {}){
   const w = document.createElement("div"); el.append(w);
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.setAttribute("viewBox", "0 0 800 800"); svg.classList.add("ov"); el.append(svg);
   const cg = Chessground(w, { coordinates:true, addPieceZIndex:true, animation:{enabled:animMs>0, duration:animMs}, highlight:{lastMove:true, check:true}, movable:{free:false, showDests:true}, premovable:{enabled:false}, predroppable:{enabled:false}, drawable:{enabled:true, brushes:{att:{key:"att", color:"#e07b00", opacity:1, lineWidth:10}, def:{key:"def", color:"#1f6fd6", opacity:1, lineWidth:10}}}, draggable:{showGhost:true, distance:3}, ...cfg });
+  floorMarks(w, cg, el);
   let rz = 0; new ResizeObserver(() => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => cg.redrawAll()); }).observe(el);
   return {cg, svg, el};
 }
