@@ -1,6 +1,6 @@
 /* 같이 쓰는 것: 판, 소리, 저장, 설명 문장 */
-import { IC } from "./icons.js?v=2701022314";
-import { Chessground } from "../vendor/chessground.min.js?v=2701022314";
+import { IC } from "./icons.js?v=2701022315";
+import { Chessground } from "../vendor/chessground.min.js?v=2701022315";
 
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 export const rich = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");

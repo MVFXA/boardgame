@@ -1,7 +1,7 @@
 /* 바둑 규칙: 작은 판에서 직접 둬 보기 */
-import { rich, stoneSound } from "../common.js?v=2701022314";
-import { makeGo } from "./board.js?v=2701022314";
-import { put, stones, group, other } from "./logic.js?v=2701022314";
+import { rich, stoneSound } from "../common.js?v=2701022315";
+import { makeGo } from "./board.js?v=2701022315";
+import { put, stones, group, other } from "./logic.js?v=2701022315";
 const $ = s => document.querySelector(s);
 /* n: 판 크기, goal: 둬 볼 자리(no면 못 두는 자리), done: 둔 다음 글, dm: 둔 다음 표시, free: 번갈아 계속 두기, then: 이어서 해 볼 것 */
 const R = [
