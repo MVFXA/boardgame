@@ -2,8 +2,8 @@
    글 속 [구절](표시): @n 그 문단 수순에서 n수 뒤, =a1b2.c3d4 따로 보여 줄 수순, e4 그 칸, e1>h4 노림, e1-h4 지킴
    문단: t 글, m 판에서 둘 수순, d 다 두고 나서 남길 표시(없으면 글 속 표시에서 고른다), q 정답과 다른 길이면 그 길을 고르는 단추의 글
    s 가 있으면 문장 단위로 넘긴다: [몇 수 둔 판, 문장, 그때 판에 남길 표시] */
-import { rich, moveSound } from "./common.js?v=2701022208";
-import { gloss } from "./themes.js?v=2701022208";
+import { rich, moveSound } from "./common.js?v=2701022215";
+import { gloss } from "./themes.js?v=2701022215";
 const uci = u => ({from:u.slice(0,2), to:u.slice(2,4), promotion:u[4] || "q"});
 const walk = (fen, L, last, cap) => { const c = new Chess(fen), o = [{fen, last, cap}]; for(const u of L){ const m = c.move(uci(u)); if(!m) break; o.push({fen:c.fen(), last:[m.from, m.to], san:m.san, cap:m.captured}); } return o; };
 /* 글 속 {n}: 여기부터 n수째를 말한다, {x}: 판에 두지 않는 곁가지 */
@@ -29,8 +29,8 @@ export function explainer(el, P, show, change){
   /* 방금 둔 수를 말하는 문장을 고른다. 표시 없는 문장은 앞 문장의 마지막 수에 딸리고, 한 문장이 여러 수를 말하면 마지막 수는 딸린 문장 쪽이 맡아서 걸음마다 자리가 바뀐다 */
   const said = (G, n) => { const own = new Map(), tail = new Set(); let last = "", top = ""; for(const g of G){ const N = g.dataset.n ? g.dataset.n.split(",") : []; if(N.length) last = N[N.length-1]; else if(last) tail.add(g); own.set(g, N.length ? N : [last]); }
     for(const N of own.values()) for(const x of N) if(x && x!=="x" && +x<=n && (top==="" || +x>+top)) top = x; const hit = G.filter(g => own.get(g).includes(top)), t = hit.filter(g => tail.has(g)), shared = top!=="" && hit.some(g => !tail.has(g) && own.get(g).some(x => x!=="x" && +x<+top)); return {top, L:shared && t.length ? t : hit}; };
-  const light = () => { const G = [...el.children[cur].querySelectorAll(".sg")], {n, j} = list()[k], {top, L} = P.x[cur].s ? {top:j ?? "", L:j==null ? [] : [G[j]]} : said(G, n>=span[cur][0] ? n : -1), on = top!==""; el.querySelectorAll(".on,.bo").forEach(g => g.classList.remove("on", "bo"));
-    /* 둔 수가 없는 장면은 배경 없이 초록만 굵게 */
+  const light = () => { const G = [...el.children[cur].querySelectorAll(".sg")], {n, j} = list()[k], {top, L} = P.x[cur].s ? {top:j ?? "", L:j==null ? [] : [G[j]]} : said(G, n>=span[cur][0] ? n : -1), on = top!=="" || br==null; el.querySelectorAll(".on,.bo").forEach(g => g.classList.remove("on", "bo"));
+    /* 아직 둔 수가 없는 첫 장면은 첫 문장을 하이라이트한다 */
     const B = L.length ? L : G.filter(g => g.dataset.n===G[0].dataset.n); for(const g of B){ g.classList.add("bo"); if(on){ g.classList.add("on"); const p = g.previousElementSibling; if(p?.matches(".sp") && B.includes(p.previousElementSibling)) p.classList.add("on"); } } if(on && el.scrollHeight>el.clientHeight) B[0].scrollIntoView({block:"nearest"}); };
   function go(q, snd){ const Q = list(); if(q<0 || q>=Q.length) return; clearTimeout(lead); const nw = Q[q].i!==cur || !el.querySelector(".xs.now"), fwd = q===k+1; run++; clearTimeout(wait); k = q; cur = Q[q].i; hover = null; if(nw){ el.querySelectorAll(".xs").forEach((d, n) => d.classList.toggle("now", n===cur)); el.scrollTop = 0; } change(k, Q.length, br); const s = S[cur][Q[k].n]; if(fwd && snd && s.san && s.fen!==at?.fen) moveSound(s.san); rest(); light(); }
   const point = h => { if(h===hover) return; hover = h; if(h==null) return rest(); const {i, k:K} = marks[h]; run++;
