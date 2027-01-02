@@ -1,6 +1,6 @@
 /* 같이 쓰는 것: 판, 소리, 저장, 설명 문장 */
-import { IC } from "./icons.js?v=2701021908";
-import { Chessground } from "../vendor/chessground.min.js?v=2701021908";
+import { IC } from "./icons.js?v=2701021951";
+import { Chessground } from "../vendor/chessground.min.js?v=2701021951";
 
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 export const rich = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
@@ -14,17 +14,18 @@ export const store = (() => { let d = {}; try { d = JSON.parse(localStorage.getI
 let actx = null, on = store.get("sound", true); const buf = {};
 const mine = () => store.get("mySound", null);
 const decode = () => { const m = mine(); if(!m || !actx) return; for(const k of ["move","capture"]) if(!buf[k]){ const bin = atob(m[k]), u = new Uint8Array(bin.length); for(let i = 0; i<bin.length; i++) u[i] = bin.charCodeAt(i); buf[k] = "…"; actx.decodeAudioData(u.buffer).then(b => { buf[k] = b; }).catch(() => { buf[k] = null; }); } };
-/* 바둑돌 놓는 소리. 고른 종류마다 다섯 개씩 있다. 바둑을 열면 미리 받아 두고, 둘 때마다 바로 앞과 다른 것을 낸다 */
-const isGo = () => document.documentElement.dataset.game==="go"; let raw = null, clicks = [], lastC = -1, kind = "";
-const stones = () => { const k = store.get("look", {})["go-sound"]==="faint" ? "faint" : "soft"; if(k!==kind){ kind = k; raw = null; clicks = []; } raw ??= [0,1,2,3,4].map(i => fetch(`go/sound/${k}${i}.mp3`).then(r => r.arrayBuffer()).catch(() => null)); if(actx && !clicks.length) clicks = raw.map(p => p.then(b => b && actx.decodeAudioData(b)).catch(() => null)); };
-export async function stoneSound(test){ const hear = test==="test"; if(!on && !hear || !actx) return; stones(); let i; do i = Math.floor(Math.random()*5); while(i===lastC); lastC = i; const t = performance.now(), b = await clicks[i]; if(!b || performance.now()-t>(hear ? 2000 : 250)) return; const s = actx.createBufferSource(); s.buffer = b; s.connect(actx.destination); s.start(); }
-const unlock = () => { try { actx = actx || new AudioContext(); if(actx.state==="suspended") actx.resume(); decode(); if(isGo()) stones(); } catch(e){} };
+/* 바둑과 장기의 놓는 소리. 그 게임을 열면 미리 받아 둔다. 바둑은 다섯 개를 번갈아 낸다 */
+const files = () => { const g = document.documentElement.dataset.game; if(g==="janggi") return ["janggi/sound/move.mp3"]; if(g!=="go") return null; const k = store.get("look", {})["go-sound"]==="faint" ? "faint" : "soft"; return [0,1,2,3,4].map(i => `go/sound/${k}${i}.mp3`); };
+let raw = null, clicks = [], lastC = -1, kind = "";
+const clicksOn = () => { const F = files(); if(!F) return; if(F[0]!==kind){ kind = F[0]; raw = F.map(f => fetch(f).then(r => r.arrayBuffer()).catch(() => null)); clicks = []; } if(actx && !clicks.length) clicks = raw.map(p => p.then(b => b && actx.decodeAudioData(b)).catch(() => null)); };
+export async function stoneSound(test){ const hear = test==="test"; if(!on && !hear || !actx) return; clicksOn(); const n = clicks.length; let i; do i = Math.floor(Math.random()*n); while(n>1 && i===lastC); lastC = i; const t = performance.now(), b = await clicks[i]; if(!b || performance.now()-t>(hear ? 2000 : 250)) return; const s = actx.createBufferSource(); s.buffer = b; s.connect(actx.destination); s.start(); }
+const unlock = () => { try { actx = actx || new AudioContext(); if(actx.state==="suspended") actx.resume(); decode(); clicksOn(); } catch(e){} };
 ["pointerdown","keydown"].forEach(ev => document.addEventListener(ev, unlock, true));
 export function moveSound(san){ const b = buf[/x/.test(san) ? "capture" : "move"]; if(!on || !actx || !b || b==="…") return;
   const s = actx.createBufferSource(); s.buffer = b; s.connect(actx.destination); s.start(); }
 /* 소리 켜고 끄기. 낼 소리가 없는 게임에서는 단추도 숨긴다 */
-{ const b = document.getElementById("snd"), p = () => { b.innerHTML = on ? IC.vol : IC.mute; b.title = on ? "소리 끄기" : "소리 켜기"; b.setAttribute("aria-label", b.title); }; addEventListener("viewchange", () => { document.getElementById("sndRow").hidden = !mine() && !isGo(); if(isGo()) stones(); }); p();
-  b.onclick = () => { on = !on; store.set("sound", on); p(); if(on) setTimeout(() => isGo() ? stoneSound() : moveSound("e4"), 80); }; }
+{ const b = document.getElementById("snd"), p = () => { b.innerHTML = on ? IC.vol : IC.mute; b.title = on ? "소리 끄기" : "소리 켜기"; b.setAttribute("aria-label", b.title); }; addEventListener("viewchange", () => { document.getElementById("sndRow").hidden = !mine() && !files(); clicksOn(); }); p();
+  b.onclick = () => { on = !on; store.set("sound", on); p(); if(on) setTimeout(() => files() ? stoneSound() : moveSound("e4"), 80); }; }
 
 /* 판 */
 export const animMs = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 220;

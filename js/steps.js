@@ -1,6 +1,6 @@
 /* 바둑·장기가 같이 쓰는 해설: 한 문장씩 넘기기, 다른 수 보기 */
-import { rich, esc, copy, moveSound } from "./common.js?v=2701021908";
-import { IC } from "./icons.js?v=2701021908";
+import { rich, esc, copy, moveSound } from "./common.js?v=2701021951";
+import { IC } from "./icons.js?v=2701021951";
 const $ = s => document.querySelector(s);
 export const ib = (id, ic, t) => `<button class="ib gh" id="${id}" aria-label="${t}" title="${t}">${IC[ic]}</button>`;
 /* o: id 단추 이름 앞 글자, x 해설 줄거리, lv 난이도, scenes(수순), draw(장면, 표시), gloss, name(수, 차례), peek(수) 다른 수 단추의 표시, ask(줄거리) 복사할 글, next, again */
