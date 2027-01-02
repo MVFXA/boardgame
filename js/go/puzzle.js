@@ -1,9 +1,9 @@
 /* 바둑 퍼즐: 풀기, 정답, 한 문장씩 넘기는 해설 */
-import { esc, store, stoneSound } from "../common.js?v=2701021907";
-import { explain, wheelKeys, ib } from "../steps.js?v=2701021907";
-import { goGloss } from "../themes.js?v=2701021907";
-import { makeGo, viewOf } from "./board.js?v=2701021907";
-import { put, stones, other } from "./logic.js?v=2701021907";
+import { esc, store, stoneSound } from "../common.js?v=2701021908";
+import { explain, wheelKeys, ib } from "../steps.js?v=2701021908";
+import { goGloss } from "../themes.js?v=2701021908";
+import { makeGo, viewOf } from "./board.js?v=2701021908";
+import { put, stones, other } from "./logic.js?v=2701021908";
 const $ = s => document.querySelector(s), N = 19, side = c => c==="b" ? "흑" : "백";
 let G = null, L = null, P = null, state = "", st = {}, node = null, n = 0, ko = null, hint = 0, note = "", X = null, hist = [];
 const next = '<button class="on" id="gGo">다음 퍼즐</button>';
@@ -12,7 +12,7 @@ const walk = m => { const o = [{st:stones(P.b, P.w)}]; let c = "b", k = null; fo
 const good = t => !!t && (t.ok || Object.values(t.k || {}).some(good));
 /* 정답 해설의 수순과 같은 길이면 그 답수를, 아니면 첫 번째 답수를 둔다 */
 const reply = t => { const K = Object.keys(t.k || {}), w = P.x[0].m.split(" ")[n]; return K.includes(w) ? w : K[0]; };
-async function load(id){ L ??= await (await fetch("go/data/p.json?v=2701021907")).json(); const i = id ? L.findIndex(p => p.id===id) : -1, at = i>=0 ? i : ((store.get("goAt", -1)+1) % L.length); store.set("goAt", at); P = L[at]; history.replaceState(null, "", "#g-"+P.id); start(); }
+async function load(id){ L ??= await (await fetch("go/data/p.json?v=2701021908")).json(); const i = id ? L.findIndex(p => p.id===id) : -1, at = i>=0 ? i : ((store.get("goAt", -1)+1) % L.length); store.set("goAt", at); P = L[at]; history.replaceState(null, "", "#g-"+P.id); start(); }
 function start(){ st = stones(P.b, P.w); node = {k:P.tree}; n = 0; ko = null; hint = 0; note = ""; X = null; hist = []; state = "play"; G.size(N, viewOf(st, N)); G.draw({st}); panel(); }
 const first = () => Object.keys(node.k || {}).find(m => good(node.k[m]));
 function panel(){ const el = $("#gp"); el.classList.add("fix"); el.innerHTML = `<div class="turn"><i class="b"></i>흑 차례예요<span class="rate">쉬움</span></div><div class="say" aria-live="polite">${note || `<b>${esc(P.goal)}</b>를 찾아보세요.`}</div><div class="foot">${state==="wrong" ? '<button class="on" id="gBack">다시 두기</button>' : `<button id="gHint"${hint ? " disabled" : ""}>힌트</button>`}<button id="gShow">정답 보기</button><button id="gGo">넘기기</button></div>`;

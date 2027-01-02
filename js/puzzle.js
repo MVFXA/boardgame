@@ -1,11 +1,11 @@
 /* 퍼즐: Lichess에서 평가가 좋은 것만 골라 계속 풀기 */
-import { makeBoard, destsOf, colorOf, moveSound, rich, esc, store, needsPromo, askPromo, copy, tell } from "./common.js?v=2701021907";
-import { THEME, PICK, explainThemes } from "./themes.js?v=2701021907";
-import { search, known } from "./engine.js?v=2701021907";
-import { judge, plain, sideOf as side } from "./judge.js?v=2701021907";
-import { mini } from "./mini.js?v=2701021907";
-import { IC } from "./icons.js?v=2701021907";
-import { explainer } from "./explain.js?v=2701021907";
+import { makeBoard, destsOf, colorOf, moveSound, rich, esc, store, needsPromo, askPromo, copy, tell } from "./common.js?v=2701021908";
+import { THEME, PICK, explainThemes } from "./themes.js?v=2701021908";
+import { search, known } from "./engine.js?v=2701021908";
+import { judge, plain, sideOf as side } from "./judge.js?v=2701021908";
+import { mini } from "./mini.js?v=2701021908";
+import { IC } from "./icons.js?v=2701021908";
+import { explainer } from "./explain.js?v=2701021908";
 const $ = s => document.querySelector(s);
 const LV = ["보통 (1300~1500)","어려움 (1500~1800)","고수 (1800 위)"];
 let B = null, P = null, g = null, idx = 0, ply = 0, state = "", flipped = false, token = 0, note = "", why = "", hint = 0, wrong = null, X = null, T = null, H = null, shown = null;
@@ -17,11 +17,11 @@ const rateOf = () => `<span class="rate">${P.rating ? `<span class="rn">난이�
 const cache = {};
 async function getJSON(u){ const r = await fetch(u); if(!r.ok) throw new Error(r.status); return r.json(); }
 /* 해설을 써 둔 퍼즐: 고른 난이도와 주제에 안 푼 것이 있으면 먼저 낸다 */
-const explained = async () => cache.x = cache.x || await getJSON("chess/data/explain.json?v=2701021907").catch(() => []);
+const explained = async () => cache.x = cache.x || await getJSON("chess/data/explain.json?v=2701021908").catch(() => []);
 const copyOf = p => ({...p, lm:p.pre && [p.pre.uci.slice(0,2), p.pre.uci.slice(2,4)]});
 async function fromPool(id){ const E = await explained(); if(id){ const p = E.find(x => x.id===id); if(p) return copyOf(p); }
   { const l = store.get("level", 0), t = store.get("th", ""), s = new Set(store.get("solved", {})[l] || []), A = E.filter(x => x.lv===l && !s.has(x.id) && (!t || x.themes.includes(t))), R = A.filter(x => x.rating), L = R.length ? R : A; if(L.length) return copyOf(L[Math.floor(Math.random()*L.length)]); }
-  const lv = store.get("level", 0), th = store.get("th", ""), k = "pool"+lv; if(!cache[k]) cache[k] = await getJSON(`chess/data/p${lv}.json?v=2701021907`);
+  const lv = store.get("level", 0), th = store.get("th", ""), k = "pool"+lv; if(!cache[k]) cache[k] = await getJSON(`chess/data/p${lv}.json?v=2701021908`);
   const seen = store.get("solved", {}), S = new Set(seen[lv] || []); let L = cache[k].filter(x => !th || x[4].split(" ").includes(th)), N = L.filter(x => !S.has(x[0]));
   if(!L.length) return null;
   if(!N.length){ seen[lv] = (seen[lv] || []).filter(id => !L.some(x => x[0]===id)); store.set("solved", seen); N = L; }
